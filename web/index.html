@@ -196,6 +196,9 @@ html,body{height:100%}
 .s-btns{display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
 .btn.big{font-size:clamp(15px,1.6vw,20px);padding:clamp(16px,2.6vh,26px) 22px;letter-spacing:.14em;border-width:2px}
 .btn.big2{padding:12px 18px}
+.brow{display:flex;gap:10px}.brow .btn{flex:1}
+@media (max-width:420px){.seg button{padding:8px 5px;letter-spacing:0}}
+@media (max-width:520px){.xs-hide{display:none}.brow{gap:6px}.brow .btn{padding:12px 8px}}
 .btn.sm{padding:6px 10px;font-size:11px}
 .fields{display:grid;grid-template-columns:auto auto;gap:14px 22px;margin-top:auto;padding-top:18px;border-top:1.5px solid var(--ink);align-items:end;justify-content:start}
 .field small{display:block;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px;color:var(--mute)}
@@ -310,7 +313,7 @@ html.pk-out .pk{opacity:0}
     </div>
     <div class="s-btns">
       <button class="btn go big" id="nowBtn" data-t="startBreak">▶ Start break</button>
-      <button class="btn big2" id="toggleBtn">Pause</button>
+      <div class="brow"><button class="btn big2" id="toggleBtn">Pause</button><button class="btn big2" id="pulseBtn" data-t="pulseBtn">Pulse · 2 min</button></div>
     </div>
     <svg class="s-ruler" id="ruler" viewBox="0 0 600 62" preserveAspectRatio="none"></svg>
 
@@ -367,7 +370,7 @@ const L={
   nOn:'On',nBlocked:'Blocked',nInApp:'In-app',standUp:'■ STAND UP ■',
   perDay:'{n}×/day',tPerDay:'{n} breaks a day at fixed times',tEvery:'A break every {m} minutes',
   asOn:'Starts with Windows',asOff:'Autostart off',snoozed:'Snoozed {m} min',nextT:'Next break {w}',
-  area:{All:'All',Neck:'Neck',Shoulders:'Shoulders',Back:'Back',Arms:'Arms',Legs:'Legs',Eyes:'Eyes',Breath:'Breath'},seated:'seated',standing:'standing',sec:'{s} SEC',
+  area:{All:'All',Neck:'Neck',Shoulders:'Shoulders',Back:'Back',Arms:'Arms',Legs:'Legs',Pulse:'Pulse',Eyes:'Eyes',Breath:'Breath'},seated:'seated',standing:'standing',sec:'{s} SEC',
   fs:'Full screen',fsExit:'Exit full screen',strip:['Save your work','Stand up','Stretch'],
   attention:'■ Attention',flexSays:'Flex says',pText:"Time to stand up and stretch. It takes {s} seconds. You can hold your coffee, just don't spill it.",
   onCard:'On the card today: {list}',begin:'Begin · {s} sec',snz5:'Snooze 5 min',skip:'Skip this one',pKbd:'Enter = begin · Esc = snooze',
@@ -380,9 +383,11 @@ const L={
   wSteps:['I count down to your next break.',"When it's time, I pop up and show you what to do.","Follow along. Every break goes on today's time card."],
   gotIt:'Got it · start',tryNow:'Try a break now',wantPc:'Want it on your PC?',dlWin:'Download DeskFlex for Windows',
   pkAria:'Time for a break',pkSkip:'Skip this break',pkTitle:'Time for a short break.',pkText:'Stand up and stretch. About 90 seconds.',open:'Open',snz10:'Snooze 10 min',
-  trOpen:'Open DeskFlex',trBreak:'Start a break now',trPause:'Pause reminders',trResume:'Resume reminders',trQuit:'Quit DeskFlex',
+  trPulse:'Pulse break · 2 min',trOpen:'Open DeskFlex',trBreak:'Start a break now',trPause:'Pause reminders',trResume:'Resume reminders',trQuit:'Quit DeskFlex',
+  pulseBtn:'Pulse <span class="xs-hide">· 2 min</span>',pulseInstead:'Pulse instead · 2 min',tabata:'Tabata light · {i} / {n}',restBand:'Rest',REST:'REST',nextUp:'Next up',
+  skipRest:'Skip rest',rKbd:'Enter = skip rest · Esc = stop',pulseCue:'Keep it light: you should be able to talk. Beeps mark each switch.',
   tabAbout:'About',abTitle:'About DeskFlex',abText:'DeskFlex reminds you to get up from your desk and shows short exercises for your neck, shoulders, back, arms, legs and eyes. Flex shows you how.',
-  abPoints:['Everything stays on your computer. No account, no tracking.','{n} exercises in 2D and 3D. You get different ones each time.','Works offline.','Keyboard in a break: Enter = next, Space = pause, Esc = stop.'],
+  abPoints:['Everything stays on your computer. No account, no tracking.','{n} exercises in 2D and 3D. You get different ones each time.','Pulse: 2 minutes of tabata light when you need some energy.','Works offline.','Keyboard in a break: Enter = next, Space = pause, Esc = stop.'],
   abContact:'Contact',abContactText:'Questions, ideas or found a bug? Write to Marcus.',abSubject:'DeskFlex feedback',abMadeBy:'Made by MPAI – Marcus Petersson AI',
   abWelcome:'Show the welcome screen again',abDownload:'Download for Windows',abVersion:'Version {v}',
   stillTitle:'DeskFlex is still running',stillBody:'Flex is in the system tray and will tell you when it is time to move.'},
@@ -402,7 +407,7 @@ const L={
   nOn:'På',nBlocked:'Blockerade',nInApp:'I appen',standUp:'■ RES DIG ■',
   perDay:'{n}×/dag',tPerDay:'{n} pauser om dagen på fasta tider',tEvery:'En paus var {m}:e minut',
   asOn:'Startar med Windows',asOff:'Autostart av',snoozed:'Uppskjutet {m} min',nextT:'Nästa paus {w}',
-  area:{All:'Alla',Neck:'Nacke',Shoulders:'Axlar',Back:'Rygg',Arms:'Armar',Legs:'Ben',Eyes:'Ögon',Breath:'Andning'},seated:'sittande',standing:'stående',sec:'{s} SEK',
+  area:{All:'Alla',Neck:'Nacke',Shoulders:'Axlar',Back:'Rygg',Arms:'Armar',Legs:'Ben',Pulse:'Puls',Eyes:'Ögon',Breath:'Andning'},seated:'sittande',standing:'stående',sec:'{s} SEK',
   fs:'Helskärm',fsExit:'Avsluta helskärm',strip:['Spara ditt arbete','Res dig','Stretcha'],
   attention:'■ Observera',flexSays:'Flex säger',pText:'Dags att resa sig och sträcka på sig. Det tar {s} sekunder. Du får hålla i kaffet, men spill inte.',
   onCard:'På kortet i dag: {list}',begin:'Börja · {s} sek',snz5:'Skjut upp 5 min',skip:'Hoppa över',pKbd:'Enter = börja · Esc = skjut upp',
@@ -415,9 +420,11 @@ const L={
   wSteps:['Jag räknar ner till nästa paus.','När det är dags dyker jag upp och visar vad du ska göra.','Gör som jag. Varje paus hamnar på dagens tidkort.'],
   gotIt:'Uppfattat · starta',tryNow:'Testa en paus nu',wantPc:'Vill du ha den på datorn?',dlWin:'Ladda ner DeskFlex för Windows',
   pkAria:'Dags för en paus',pkSkip:'Hoppa över pausen',pkTitle:'Dags för en kort paus.',pkText:'Res dig och sträck på dig. Ungefär 90 sekunder.',open:'Öppna',snz10:'Skjut upp 10 min',
-  trOpen:'Öppna DeskFlex',trBreak:'Starta en paus nu',trPause:'Pausa påminnelser',trResume:'Återuppta påminnelser',trQuit:'Avsluta DeskFlex',
+  trPulse:'Pulspaus · 2 min',trOpen:'Öppna DeskFlex',trBreak:'Starta en paus nu',trPause:'Pausa påminnelser',trResume:'Återuppta påminnelser',trQuit:'Avsluta DeskFlex',
+  pulseBtn:'Puls <span class="xs-hide">· 2 min</span>',pulseInstead:'Puls i stället · 2 min',tabata:'Tabata light · {i} / {n}',restBand:'Vila',REST:'VILA',nextUp:'Härnäst',
+  skipRest:'Hoppa över vilan',rKbd:'Enter = hoppa över vilan · Esc = stopp',pulseCue:'Lagom tempo: du ska kunna prata. Pip markerar varje byte.',
   tabAbout:'Om',abTitle:'Om DeskFlex',abText:'DeskFlex påminner dig om att resa dig från skrivbordet och visar korta övningar för nacke, axlar, rygg, armar, ben och ögon. Flex visar hur.',
-  abPoints:['Allt stannar på din dator. Inget konto, ingen spårning.','{n} övningar i 2D och 3D. Du får olika varje gång.','Fungerar utan internet.','Tangentbord under en paus: Enter = nästa, Mellanslag = paus, Esc = stopp.'],
+  abPoints:['Allt stannar på din dator. Inget konto, ingen spårning.','{n} övningar i 2D och 3D. Du får olika varje gång.','Puls: två minuters tabata light när du behöver lite energi.','Fungerar utan internet.','Tangentbord under en paus: Enter = nästa, Mellanslag = paus, Esc = stopp.'],
   abContact:'Kontakt',abContactText:'Frågor, idéer eller hittat en bugg? Skriv till Marcus.',abSubject:'Feedback om DeskFlex',abMadeBy:'Gjord av MPAI – Marcus Petersson AI',
   abWelcome:'Visa välkomstskärmen igen',abDownload:'Ladda ner för Windows',abVersion:'Version {v}',
   stillTitle:'DeskFlex körs fortfarande',stillBody:'Flex finns i systemfältet och säger till när det är dags att röra på sig.'}
@@ -823,16 +830,45 @@ const EX=[
  {id:'long-exhale',name:'Long exhale',area:'Breath',seated:1,frame:'upper',hi:['torso'],secs:48,seg:4,
   keys:[{},{sh:3},{sh:3},{}],arrows:[{t:'line',p:[66,104,66,78],both:1},{t:'line',p:[134,104,134,78],both:1}],
   steps:['Sit back and relax your shoulders.','Breathe in through your nose for 4 seconds.','Breathe out slowly through your mouth for 8 seconds. Repeat 4 times.'],
-  sv:['Lång utandning',['Luta dig bakåt och slappna av i axlarna.','Andas in genom näsan i 4 sekunder.','Andas ut långsamt genom munnen i 8 sekunder. Upprepa 4 gånger.']]}
+  sv:['Lång utandning',['Luta dig bakåt och slappna av i axlarna.','Andas in genom näsan i 4 sekunder.','Andas ut långsamt genom munnen i 8 sekunder. Upprepa 4 gånger.']]},
+ // ---------- Pulse: tabata light (20 s on, 10 s rest). pulse:1 = work phase, then rest. ----------
+ {id:'quick-march',name:'Quick march',area:'Pulse',pulse:1,frame:'full',hi:['legs'],secs:20,seg:.3,
+  keys:[{},{lt:.35,ra:45,la:-20},{},{rt:.35,la:45,ra:-20}],arrows:[{t:'line',p:[76,154,76,130]},{t:'line',p:[124,154,124,130]}],
+  steps:['Stand up and march on the spot, fast.','Lift your knees to hip height and pump your arms.','Keep going until the beep. You should still be able to talk.'],
+  sv:['Snabb marsch',['Res dig och marschera snabbt på stället.','Lyft knäna till höfthöjd och pumpa med armarna.','Fortsätt tills det piper. Du ska fortfarande kunna prata.']]},
+ {id:'boxing',name:'Shadow boxing',area:'Pulse',pulse:1,frame:'upper',hi:['arms'],secs:20,seg:.3,
+  keys:[{la:10,lb:-165,ra:10,rb:-165},{la:10,lb:-165,ra:10,rb:-165,ra:-119,rb:40,turn:-.3},{la:10,lb:-165,ra:10,rb:-165},{la:10,lb:-165,ra:10,rb:-165,la:-119,lb:40,turn:.3}],arrows:[{t:'line',p:[150,66,124,66]},{t:'line',p:[50,66,76,66]}],
+  steps:['Stand with soft knees, fists up in front of your chest.','Punch forward, left and right, at a quick pace.','Turn your hips a little with each punch. Keep going until the beep.'],
+  sv:['Skuggboxning',['Stå med mjuka knän och knytnävarna uppe framför bröstet.','Slå rakt fram, vänster och höger, i snabbt tempo.','Vrid höfterna lite med varje slag. Fortsätt tills det piper.']]},
+ {id:'knee-elbow',name:'Knee to elbow',area:'Pulse',pulse:1,frame:'full',hi:['legs','torso'],secs:20,seg:.45,
+  keys:[{la:138,lb:112,ra:138,rb:112},{la:138,lb:112,ra:138,rb:112,lt:.35,lean:-5},{la:138,lb:112,ra:138,rb:112},{la:138,lb:112,ra:138,rb:112,rt:.35,lean:5}],arrows:[{t:'line',p:[70,154,70,128],both:1},{t:'line',p:[130,154,130,128],both:1}],
+  steps:['Put your hands behind your head.','Lift one knee and bring the opposite elbow down toward it.','Switch sides at a steady pace until the beep.'],
+  sv:['Knä mot armbåge',['Lägg händerna bakom huvudet.','Lyft ena knät och för motsatt armbåge ner mot det.','Byt sida i jämn takt tills det piper.']]},
+ {id:'side-reach',name:'Side step and reach',area:'Pulse',pulse:1,frame:'full',hi:['legs','arms'],secs:20,seg:.45,
+  keys:[{},{ll:16,la:150,ra:40},{},{rl:16,ra:150,la:40}],arrows:[{t:'line',p:[68,194,50,194]},{t:'line',p:[132,194,150,194]}],
+  steps:['Stand tall with your feet together.','Step out to the side and reach the same arm up high.','Step back in and switch sides. Quick and light until the beep.'],
+  sv:['Sidsteg med sträck',['Stå rakt med fötterna ihop.','Kliv ut åt sidan och sträck samma arm högt upp.','Kliv tillbaka och byt sida. Snabbt och lätt tills det piper.']]},
+ {id:'chair-squat',name:'Fast chair squats',area:'Pulse',pulse:1,frame:'full',hi:['legs'],secs:20,seg:.6,
+  keys:[{},{ll:36,lk:-72,rl:36,rk:-72,la:72,ra:72}],arrows:[{t:'line',p:[150,100,150,134],both:1}],
+  steps:['Stand in front of your chair.','Squat until you almost touch the seat, then stand up straight away.',"Keep a steady pace until the beep. Don't sit down."],
+  sv:['Snabba stolsböj',['Ställ dig framför stolen.','Böj tills du nästan nuddar sitsen och res dig direkt.','Håll ett jämnt tempo tills det piper. Sätt dig inte.']]},
+ {id:'punch-up',name:'Punch the sky',area:'Pulse',pulse:1,frame:'full',hi:['arms','legs'],secs:20,seg:.35,
+  keys:[{la:175,ra:40,rb:-110,rise:3},{ra:175,la:40,lb:-110,rise:3}],arrows:[{t:'line',p:[62,40,62,16]},{t:'line',p:[138,40,138,16]}],
+  steps:['Stand with your feet hip-width apart.','Punch one arm straight up, then the other, and rise onto your toes.','Fast and light until the beep.'],
+  sv:['Slå mot taket',['Stå med fötterna höftbrett isär.','Slå ena armen rakt upp, sedan den andra, och gå upp på tå.','Snabbt och lätt tills det piper.']]},
+ {id:'heel-kicks',name:'Heel kicks',area:'Pulse',pulse:1,frame:'full',hi:['legs'],secs:20,seg:.35,
+  keys:[{},{ls:.15,la:30,ra:-10},{},{rs:.15,ra:30,la:-10}],arrows:[{t:'line',p:[66,190,66,166]},{t:'line',p:[134,190,134,166]}],
+  steps:['Stand tall and stay on the spot.','Kick one heel up behind you, then the other, at a jogging pace.','Pump your arms lightly. Keep going until the beep.'],
+  sv:['Hälspark',['Stå rakt och stanna på stället.','Sparka upp ena hälen bakåt, sedan den andra, i joggtempo.','Pumpa lätt med armarna. Fortsätt tills det piper.']]}
 ];
 EX.forEach((e,i)=>e.no=String(i+1).padStart(2,'0'));
-const AREAS=['All','Neck','Shoulders','Back','Arms','Legs','Eyes','Breath'];
+const AREAS=['All','Neck','Shoulders','Back','Arms','Legs','Pulse','Eyes','Breath'];
 const PANELS=[
  {seated:1,frame:'full',keys:[{}],hi:[]},
  {frame:'full',keys:[{}],hi:['legs'],arrows:[{t:'line',p:[146,154,146,114]}]},
  {frame:'full',seg:1.3,keys:[{},{la:176,ra:176,rise:5},{la:176,ra:176,rise:5}],hi:['torso'],arrows:[{t:'line',p:[66,50,66,20]},{t:'line',p:[134,50,134,20]}]},
 ];
-function bodyMap(area){const H='var(--hi)',I='var(--ink)',on=a=>area===a,w=a=>on(a)?3.2:1.3,c=a=>on(a)?H:I;
+function bodyMap(area){const H='var(--hi)',I='var(--ink)',on=a=>area===a||(area==='Pulse'&&(a==='Legs'||a==='Arms')),w=a=>on(a)?3.2:1.3,c=a=>on(a)?H:I;
   return `<svg class="bm" viewBox="0 0 26 46" aria-hidden="true"><g stroke="${I}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none">
   <circle cx="13" cy="6.5" r="4.6" fill="${on('Eyes')?H:'none'}"/><line x1="13" y1="11.3" x2="13" y2="14" stroke="${c('Neck')}" stroke-width="${w('Neck')}"/>
   <path d="M7 14.5h12l-1.4 13h-9.2z" fill="${on('Back')||on('Breath')?H:'none'}"/><path d="M7 14.5 4 27M19 14.5l3 12.5" stroke="${c('Arms')}" stroke-width="${w('Arms')}"/>
@@ -910,7 +946,15 @@ const EX3={
  'heel-toe':{keys:[{lft:25,rft:25},{lft:-20,rft:-20}],cam:{t:'knees',d:2.7,az:-58,el:12,o:[0,-.22,.12]},arr:[{t:'arc',c:'lHeel',o:[-.1,0,.1],ax:'x',r:.15,a:[-25,40],both:1}]},
  'seated-march':{keys:[{},{ltX:115,lkX:100},{},{rtX:115,rkX:100}],cam:{t:'body',d:3,az:-40,el:10},arr:[{t:'line',c:'lKnee',o1:[-.16,-.05,.05],o2:[-.16,.2,.05],both:1}]},
  'belly-breath':{keys:[{laX:-16,laZ:5,leX:113,leZ:-31},{laX:-16,laZ:5,leX:113,leZ:-31,sh:.02,sX:-3},{laX:-16,laZ:5,leX:113,leZ:-31}],cam:{t:'chest',d:2,az:24,el:10},arr:[{t:'line',c:'chest',o1:[.05,-.22,.36],o2:[.05,-.22,.5],both:1}]},
- 'long-exhale':{keys:[{},{sh:.025},{sh:.025},{}],cam:{t:'chest',d:2,az:16,el:10},arr:[{t:'line',c:'lSh',o1:[-.14,-.18,0],o2:[-.14,.04,0],both:1},{t:'line',c:'rSh',o1:[.14,-.18,0],o2:[.14,.04,0],both:1}]}
+ 'long-exhale':{keys:[{},{sh:.025},{sh:.025},{}],cam:{t:'chest',d:2,az:16,el:10},arr:[{t:'line',c:'lSh',o1:[-.14,-.18,0],o2:[-.14,.04,0],both:1},{t:'line',c:'rSh',o1:[.14,-.18,0],o2:[.14,.04,0],both:1}]},
+ // ---------- Pulse ----------
+ 'quick-march':{keys:[{},{ltX:85,lkX:90,raX:45,laX:-25},{},{rtX:85,rkX:90,laX:45,raX:-25}],cam:{t:'body',d:3.6,az:35,el:8},arr:[{t:'line',c:'lKnee',o1:[-.17,-.05,.05],o2:[-.17,.24,.05]},{t:'line',c:'rKnee',o1:[.17,-.05,.05],o2:[.17,.24,.05]}]},
+ 'boxing':{keys:[{laX:63,laZ:-21,leX:118,leZ:-6,raX:63,raZ:-21,reX:118,reZ:-6},{laX:63,laZ:-21,leX:118,leZ:-6,raX:63,raZ:-21,reX:118,reZ:-6,raX:90,raZ:-8,reX:0,reZ:0,sY:-14},{laX:63,laZ:-21,leX:118,leZ:-6,raX:63,raZ:-21,reX:118,reZ:-6},{laX:63,laZ:-21,leX:118,leZ:-6,raX:63,raZ:-21,reX:118,reZ:-6,laX:90,laZ:-8,leX:0,leZ:0,sY:14}],cam:{t:'chest',d:2.8,az:38,el:10},arr:[{t:'line',c:'rSh',at:1,o1:[0,.08,.3],o2:[0,.08,.62]}]},
+ 'knee-elbow':{keys:[{laZ:136,laX:24,leZ:150,leX:0,raZ:136,raX:24,reZ:150,reX:0},{laZ:136,laX:24,leZ:150,leX:0,raZ:136,raX:24,reZ:150,reX:0,ltX:85,lkX:90,sY:14,sZ:-6},{laZ:136,laX:24,leZ:150,leX:0,raZ:136,raX:24,reZ:150,reX:0},{laZ:136,laX:24,leZ:150,leX:0,raZ:136,raX:24,reZ:150,reX:0,rtX:85,rkX:90,sY:-14,sZ:6}],cam:{t:'body',d:3.6,az:25,el:8},arr:[{t:'line',c:'lKnee',o1:[-.17,-.05,.05],o2:[-.17,.24,.05],both:1}]},
+ 'side-reach':{keys:[{},{ltZ:16,laZ:150,raZ:40,...UP0},{},{rtZ:16,raZ:150,laZ:40,...UP0}],cam:{t:'body',d:3.9,az:12,el:8},arr:[{t:'line',c:'lHeel',o1:[-.12,.03,0],o2:[-.32,.03,0]},{t:'line',c:'rHeel',o1:[.12,.03,0],o2:[.32,.03,0]}]},
+ 'chair-squat':{keys:[{},{ltX:78,lkX:105,rtX:78,rkX:105,sX:30,laX:80,raX:80,...UP0}],cam:{t:'body',d:3.5,az:-62,el:8},arr:[{t:'line',c:'pelvis',o1:[0,-.02,-.34],o2:[0,-.38,-.34],both:1}]},
+ 'punch-up':{keys:[{...UP0,laZ:172,raZ:20,raX:30,reX:120,rise:.03},{...UP0,raZ:172,laZ:20,laX:30,leX:120,rise:.03}],cam:{t:'body',d:4.5,az:15,el:8,o:[0,.12,0]},arr:[{t:'line',c:'lHand',o1:[-.1,-.2,0],o2:[-.1,.05,0]},{t:'line',c:'rHand',o1:[.1,-.2,0],o2:[.1,.05,0]}]},
+ 'heel-kicks':{keys:[{},{lkX:115,ltX:-5,raX:30,laX:-20},{},{rkX:115,rtX:-5,laX:30,raX:-20}],cam:{t:'body',d:3.5,az:-50,el:8},arr:[{t:'arc',c:'lKnee',ax:'x',r:.3,a:[-95,-160]}]}
 };
 // Welcome screen: Flex waves while the camera swoops in
 const WAVE3={id:'wave',hi:['torso'],seg:.55,keys:[{raZ:150,reZ:-28,reX:0,laZ:10,hY:-6},{raZ:150,reZ:24,reX:0,laZ:10,hY:-6}],cam:{t:'body',d:4.1,az:16,el:9,o:[-.22,.06,0]},arr:[]};
@@ -1142,6 +1186,11 @@ function beep(){unlockAudio();if(!actx)return;
   try{const t0=actx.currentTime;[[0,880],[.3,1320]].forEach(([d,fq])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=fq;
     g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.32,t0+d+.012);g.gain.setValueAtTime(.32,t0+d+.17);g.gain.exponentialRampToValueAtTime(.0005,t0+d+.28);
     o.connect(g).connect(actx.destination);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}}
+function tone(fq,dur,vol){unlockAudio();if(!actx)return;
+  try{const t0=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=fq;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.setValueAtTime(vol,t0+dur-.04);g.gain.exponentialRampToValueAtTime(.0005,t0+dur);
+    o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+dur+.02)}catch(e){}}
+const tick=()=>tone(1000,.07,.14), restTone=()=>tone(520,.4,.26);   // tabata: 3-2-1 ticks, low tone = rest, beep() = go
 const SPEAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 /* ---------- peek window (desktop): Flex peeks out of the screen corner ---------- */
@@ -1160,7 +1209,7 @@ function peekMode(){
 }
 
 /* ---------- state ---------- */
-const VERSION='1.5.1';
+const VERSION='1.6.0';
 const S=Object.assign({lang:'auto',interval:45,perDay:0,workHours:true,whStart:8,whEnd:17,sound:true,paused:false,nextAt:0},store.get('settings',{}));
 const save=()=>store.set('settings',S);
 let peeking=false,inCallWait=false,forcePeek=false;   // desktop: Flex is peeking / waiting for a call to end
@@ -1282,6 +1331,7 @@ if(AS){const b=$('#asSw'),set=on=>b.classList.toggle('on',!!on);$('#asField').cl
 rock('#sndSw','sound',()=>{if(S.sound){unlockAudio();setTimeout(chime,30)}});
 $('#toggleBtn').onclick=()=>{S.paused=!S.paused;lastLeftMin=null;if(!S.paused)schedule();save();render()};
 $('#nowBtn').onclick=()=>startRoutine();
+$('#pulseBtn').onclick=()=>startPulse();
 
 // One tick per second. A long gap between ticks means the computer slept or was locked:
 // then start a fresh interval instead of nagging the moment it wakes up.
@@ -1379,24 +1429,28 @@ function showPrompt(here){if(!here)try{window.DF_SHOW&&window.DF_SHOW()}catch(e)
    <p style="margin-top:0;margin-bottom:18px;font-size:18px">${t('pText',{s:total})}</p>
    ${stripHTML()}
    <div class="meta" style="margin-top:12px">${t('onCard',{list:preview.map(exName).join(' / ')})}</div>
-   <div class="btns"><button class="btn go" id="pGo" data-enter>${t('begin',{s:total})}</button><button class="btn" id="pSnz" data-esc>${t('snz5')}</button><button class="btn" id="pSkip">${t('skip')}</button></div>
+   <div class="btns"><button class="btn go" id="pGo" data-enter>${t('begin',{s:total})}</button><button class="btn" id="pSnz" data-esc>${t('snz5')}</button><button class="btn" id="pPulse">${t('pulseInstead')}</button><button class="btn" id="pSkip">${t('skip')}</button></div>
    <div class="kbd">${t('pKbd')}</div></div>`;
   PANELS.forEach((p,i)=>animate($('#q'+i),p));
   $('#pGo').onclick=()=>startRoutine(preview);
   $('#pSnz').onclick=()=>{closeOv();schedule(5);toast(t('snoozed',{m:5}))};
   $('#pSkip').onclick=()=>{closeOv();schedule()};
+  $('#pPulse').onclick=()=>startPulse();
 }
+// Tabata light: 4 different Pulse moves, 20 s on / 10 s rest, about 2 minutes.
+function pickPulse(){const xs=EX.filter(e=>e.area==='Pulse'),out=[];while(out.length<4)out.push(fresh(xs.filter(x=>!out.includes(x))));return out}
+function startPulse(){startRoutine(pickPulse())}
 function startRoutine(list){routine=list||pickRoutine();remember(routine);idx=0;doneSecs=0;openOv();showEx()}
 function showEx(){
   drop3();clearInterval(timer);const e=routine[idx];remain=e.secs;
   const last=idx>=routine.length-1;
-  sheet.innerHTML=`<div class="band"><span>${t('instr',{i:idx+1,n:routine.length})}</span><span>${t('area')[e.area]} · ${e.view==='side'||e.seated?t('seated'):t('standing')}${fsBtn()}</span></div>
+  sheet.innerHTML=`<div class="band"><span>${e.pulse?t('tabata',{i:idx+1,n:routine.length}):t('instr',{i:idx+1,n:routine.length})}</span><span>${t('area')[e.area]} · ${e.view==='side'||e.seated?t('seated'):t('standing')}${fsBtn()}</span></div>
    <div class="cbody split">
     <div class="figbox"><div class="v3" id="efig3"><span class="tag3 r" id="dragTag">${t('drag')}</span><svg id="efig" style="width:100%;height:100%;display:block"></svg></div>
      <div class="cap"><span>${t('figCap',{no:e.no})}</span><span class="vt" id="vt"><button data-v="3">3D</button><button data-v="2">2D</button></span></div></div>
     <div class="txt"><h3>${exName(e)}</h3>
      <ol class="steps">${exSteps(e).map(s=>`<li>${s}</li>`).join('')}</ol>
-     ${e.away?`<div class="cue">${SPEAKER}<span>${t('cue')}</span></div>`:''}
+     ${e.away?`<div class="cue">${SPEAKER}<span>${t('cue')}</span></div>`:e.pulse?`<div class="cue">${SPEAKER}<span>${t('pulseCue')}</span></div>`:''}
      <div class="cd"><div class="digits" id="cnt">${remain}</div><div class="mute">${t('secLeft')}</div></div>
      <div class="pbar"><div id="bar"></div></div>
      <div class="btns"><button class="btn go" id="eNext" data-enter>${last?t('finish'):t('next')}</button><button class="btn" id="ePause" data-space>${t('pause')}</button><button class="btn" id="eStop" data-esc>${t('stop')}</button></div>
@@ -1408,9 +1462,29 @@ function showEx(){
   $('#ePause').onclick=()=>{paused=!paused;$('#ePause').textContent=paused?t('resume'):t('pause')};
   $('#eNext').onclick=()=>next(e.secs-remain);
   $('#eStop').onclick=()=>finish(true);
-  timer=setInterval(()=>{if(paused)return;remain--;$('#cnt').textContent=Math.max(0,remain);$('#bar').style.width=(100*(1-remain/e.secs))+'%';if(remain<=0){if(e.away)beep();next(e.secs,!!e.away)}},1000);
+  timer=setInterval(()=>{if(paused)return;remain--;$('#cnt').textContent=Math.max(0,remain);$('#bar').style.width=(100*(1-remain/e.secs))+'%';if(e.pulse&&remain>0&&remain<=3)tick();if(remain<=0){if(e.away)beep();next(e.secs,!!(e.away||e.pulse))}},1000);
 }
-function next(secs,quiet){doneSecs+=secs;if(idx<routine.length-1){idx++;if(!quiet)chime();showEx()}else finish(false,quiet)}
+function next(secs,quiet){doneSecs+=secs;const e=routine[idx];
+  if(idx<routine.length-1){if(e.pulse&&routine[idx+1].pulse){restTone();showRest();return}idx++;if(!quiet)chime();showEx()}
+  else{if(e.pulse)beep();finish(false,quiet)}}
+// Tabata rest: 10 s, shows the next move so you're ready. A beep starts the next round.
+function showRest(){
+  drop3();clearInterval(timer);const nx=routine[idx+1];let left=10;
+  sheet.innerHTML=`<div class="band"><span>${t('tabata',{i:idx+1,n:routine.length})} · ${t('restBand')}</span><span>${fsBtn()}</span></div>
+   <div class="cbody split">
+    <div class="figbox"><div class="v3" id="efig3"><span class="tag3 r" id="dragTag">${t('drag')}</span><svg id="efig" style="width:100%;height:100%;display:block"></svg></div>
+     <div class="cap"><span>${t('nextUp')}: ${exName(nx)}</span><span class="vt" id="vt"><button data-v="3">3D</button><button data-v="2">2D</button></span></div></div>
+    <div class="txt"><div class="k">${t('nextUp')}: ${exName(nx)}</div><h3>${t('REST')}</h3>
+     <ol class="steps">${exSteps(nx).slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ol>
+     <div class="cd"><div class="digits" id="cnt">${left}</div><div class="mute">${t('secLeft')}</div></div>
+     <div class="pbar"><div id="bar"></div></div>
+     <div class="btns"><button class="btn go" id="rSkip" data-enter>${t('skipRest')}</button><button class="btn" id="eStop" data-esc>${t('stop')}</button></div>
+     <div class="kbd">${t('rKbd')}</div></div></div>`;
+  mountFig(nx);$('#vt').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.view3d=b.dataset.v==='3';save();mountFig(nx)});
+  const go=()=>{clearInterval(timer);beep();idx++;showEx()};
+  $('#rSkip').onclick=go;$('#eStop').onclick=()=>finish(true);
+  timer=setInterval(()=>{left--;$('#cnt').textContent=Math.max(0,left);$('#bar').style.width=(100*(1-left/10))+'%';if(left>0&&left<=3)tick();if(left<=0)go()},1000);
+}
 function finish(stopped,quiet){
   drop3();clearInterval(timer);
   const logged=doneSecs>=10;
@@ -1470,7 +1544,7 @@ function markLang(root){root.querySelectorAll('[data-lang]').forEach(b=>{b.class
 markLang($('#langSw'));
 renderSeg();renderWH();renderNotif();renderTC();render();
 if(window.DF_DESKTOP)$('#getApp').remove();
-window.DF={t,lang:LANG,start:()=>{if(!breakOpen||!sheet.querySelector('#eNext'))startRoutine()},toggle:()=>$('#toggleBtn').click(),paused:()=>!!S.paused,status:statusText,toast:t=>toast(t),peekAction,dueNow:f=>{if(breakOpen)closeOv();forcePeek=!!f;due(Date.now())}};
+window.DF={t,lang:LANG,start:()=>{if(!breakOpen||!sheet.querySelector('#eNext'))startRoutine()},pulse:()=>{if(!breakOpen||!sheet.querySelector('#eNext'))startPulse()},toggle:()=>$('#toggleBtn').click(),paused:()=>!!S.paused,status:statusText,toast:t=>toast(t),peekAction,dueNow:f=>{if(breakOpen)closeOv();forcePeek=!!f;due(Date.now())}};
 animate($('#turn2d'),{frame:'full',seg:.55,hi:['torso'],keys:[{ra:150,rb:-30},{ra:150,rb:25}]});
 function mountHero(){const R=r3();if(!R)return;const s=R.Stage($('#turn'),HERO3,{def:HERO3,turntable:true});if(s)$('#turn2d').style.display='none'}
 if(THREE_READY)mountHero();else onThree.push(mountHero);
