@@ -18,7 +18,7 @@ GitHub Actions (`.github/workflows/release.yml`) ser att versionen är ny, skapa
 | `DeskFlex-Setup.exe` | Samma installationsprogram utan versionsnummer, för den fasta länken `releases/latest/download/DeskFlex-Setup.exe` |
 | `SHA256SUMS.txt` | Kontrollsummor |
 
-Pushar du utan ny version byggs allt ändå, och filerna sparas som en artefakt på körningen. Webbversionen på https://nomarcus.github.io/deskflex/ uppdateras vid varje push till `main`.
+Pushar du utan ny version byggs allt ändå, och filerna sparas som en artefakt på körningen. Webbversionen på https://nomarcus.github.io/DeskFlex/ uppdateras vid varje push till `main`.
 
 ## 2. Testa på en riktig Windows-dator innan du delar länken
 

@@ -253,7 +253,7 @@ button:focus-visible,select:focus-visible{outline:2.5px solid var(--hi);outline-
       <div><div class="word">DESKFLEX</div><span class="dymo">Movement breaks</span></div>
     </div>
     <nav class="tabs">
-      <a class="getapp" id="getApp" href="https://github.com/nomarcus/deskflex/releases/latest/download/DeskFlex-Setup.exe">Get the Windows app ↓</a>
+      <a class="getapp" id="getApp" href="https://github.com/Nomarcus/DeskFlex/releases/latest/download/DeskFlex-Setup.exe">Get the Windows app ↓</a>
       <button data-tab="home" class="on">Timer</button>
       <button data-tab="lib">Exercises</button>
     </nav>
@@ -1048,7 +1048,7 @@ function showWelcome(){openOv();
      <div class="opts"><div class="field"><small>Remind me every</small><div class="seg" id="wInt"></div></div>
       ${AS?'<div class="field"><small>Start with Windows</small><button class="rock on" id="wAs"><span>ON</span><span>OFF</span></button></div>':''}</div>
      <div class="btns" style="margin-top:22px"><button class="btn go" id="wGo" data-enter data-esc>Got it · start</button><button class="btn" id="wTry">Try a break now</button></div>
-     ${window.DF_DESKTOP?'':'<div class="kbd" style="display:block">Want it on your PC? <a href="https://github.com/nomarcus/deskflex/releases/latest/download/DeskFlex-Setup.exe" style="color:var(--ink)">Download DeskFlex for Windows</a></div>'}
+     ${window.DF_DESKTOP?'':'<div class="kbd" style="display:block">Want it on your PC? <a href="https://github.com/Nomarcus/DeskFlex/releases/latest/download/DeskFlex-Setup.exe" style="color:var(--ink)">Download DeskFlex for Windows</a></div>'}
     </div></div></div>`;
   animate($('#wfig'),{frame:'full',seg:.55,hi:['torso'],keys:[{ra:150,rb:-30},{ra:150,rb:25}]});
   intSeg($('#wInt'));

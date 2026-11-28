@@ -25,8 +25,8 @@ index.html, .nojekyll   GitHub Pages (main, root) → skickar vidare till web/
 ## Git
 
 - Allt läggs direkt på **`main`**. Marcus vill inte ha grenar eller PR:er.
-- Webbversionen publiceras automatiskt på https://nomarcus.github.io/deskflex/ när `main` pushas.
-- Ny Windows-release: `npm run set-version -- x.y.z`, commit och push till `main`. GitHub Actions ser det nya versionsnumret, skapar taggen `vx.y.z` och publicerar på https://github.com/nomarcus/deskflex/releases/latest. Utan ny version byggs bara artefakter.
+- Webbversionen publiceras automatiskt på https://nomarcus.github.io/DeskFlex/ när `main` pushas.
+- Ny Windows-release: `npm run set-version -- x.y.z`, commit och push till `main`. GitHub Actions ser det nya versionsnumret, skapar taggen `vx.y.z` och publicerar på https://github.com/Nomarcus/DeskFlex/releases/latest. Utan ny version byggs bara artefakter.
 
 ## Kommandon
 

@@ -4,10 +4,10 @@ Pausappen från **MPAI**. Blip säger till när det är dags att resa sig och vi
 
 ## Testa och ladda ner
 
-- **Webbversionen:** https://nomarcus.github.io/deskflex/
-- **Windows (installationsprogram):** https://github.com/nomarcus/deskflex/releases/latest/download/DeskFlex-Setup.exe
-- **Windows (portabel exe):** https://github.com/nomarcus/deskflex/releases/latest/download/DeskFlex.exe
-- **Alla filer och versioner:** https://github.com/nomarcus/deskflex/releases
+- **Webbversionen:** https://nomarcus.github.io/DeskFlex/
+- **Windows (installationsprogram):** https://github.com/Nomarcus/DeskFlex/releases/latest/download/DeskFlex-Setup.exe
+- **Windows (portabel exe):** https://github.com/Nomarcus/DeskFlex/releases/latest/download/DeskFlex.exe
+- **Alla filer och versioner:** https://github.com/Nomarcus/DeskFlex/releases
 
 Releasen innehåller:
 
