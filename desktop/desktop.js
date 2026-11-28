@@ -193,6 +193,7 @@
         { id: 'open', text: T('trOpen', 'Open DeskFlex') },
         { id: 'break', text: T('trBreak', 'Start a break now') },
         { id: 'pulse', text: T('trPulse', 'Pulse break · 2 min') },
+        { id: 'reset', text: T('trReset', 'Clear your head · 90 s') },
         { id: 'pause', text: paused ? T('trResume', 'Resume reminders') : T('trPause', 'Pause reminders') },
         { text: '-' },
         { id: 'quit', text: T('trQuit', 'Quit DeskFlex') },
@@ -217,6 +218,7 @@
     const id = ev.detail.id;
     if (id === 'open') openWindow();
     if (id === 'break') { await window.DF_SHOW(); autoShown = false; window.DF && window.DF.start(); }
+    if (id === 'reset') { await window.DF_SHOW(); autoShown = false; window.DF && window.DF.reset && window.DF.reset(); }
     if (id === 'pulse') { await window.DF_SHOW(); autoShown = false; window.DF && window.DF.pulse && window.DF.pulse(); }
     if (id === 'pause') { window.DF && window.DF.toggle(); tray(); }
     if (id === 'quit') { window.DF_PEEK_CLOSE(); window.DF_PERSIST(); setTimeout(() => Neutralino.app.exit(), 450); }

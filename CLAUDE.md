@@ -82,7 +82,7 @@ Varje övning finns på **två** ställen. Lägg till på båda:
    - `sv`: svenskt namn och svenska steg (obligatoriskt).
    - `pulse: 1` (området `Pulse`): rörelse för "tabata light". `secs` = arbetstid (20 s). Följer två pulsövningar på varandra visas en vila på 10 s (`showRest()`) med nästa rörelse. Tick vid 3-2-1, låg ton = vila, pip = kör. Tempot ska vara lagom, så att man kan prata och inte blir svettig.
    - `away: 1`: användaren tittar inte på skärmen (blundar, tittar ut genom fönstret …). När tiden är slut hörs två tydliga pip, även om Ljud är av. Övningsvyn visar en ruta med "Ett pip säger till när du ska titta tillbaka", och stegen ska också säga det.
-   - `area`: Neck | Shoulders | Back | Arms | Legs | Pulse | Eyes | Breath
+   - `area`: Neck | Shoulders | Back | Arms | Legs | Pulse | Reset | Eyes | Breath
    - `frame`: `head` | `upper` | `full` (kamerazoom)
    - `hi`: delar som blir orange: `neck` `shoulders` `arms` `torso` `legs` `eyes`
    - `seg`: sekunder per nyckelbild. `keys` interpoleras i en loop.
@@ -97,6 +97,8 @@ Varje övning finns på **två** ställen. Lägg till på båda:
    - Ankare: `head neck chest pelvis body knees lSh rSh lEl rEl lHand rHand lKnee rKnee lHeel rHeel`
    - `arr`: `{t:'arc', c: ankare, o, ax:'x'|'y'|'z', r, a:[från,till], both, at: nyckelindex}`. För `ax`: x → 0 = fram, 90 = upp; y → 0 = höger, 90 = fram; z → 0 = höger, 90 = upp. `{t:'line', c, o1, o2, both, at}`
    - **Svåra armställningar** (t.ex. händerna mot varandra): räkna fram vinklarna numeriskt. Överarmen = `Rx(−aX)·Rz(∓aZ)`, underarmen = `Rx(−eX)·Rz(∓eZ)` i överarmens ram. Längder: överarm 0.28, underarm 0.25, axel (±0.178, 0.418, 0) i bålens ram.
+
+**Rensa huvudet (Reset):** `startReset()` kör alltid samma fyra steg i ordningen `RESET` (90 s), som en dator som startas om: Stänger av (dubbelsuck, blundar, pip) → Rensar cachen (skaka loss) → Startar om (stor sträckning) → Fulladdad (stå stadigt, bestäm EN nästa sak). Övningarna har `reset: 1`. Bandet visar fasen (`rsPhase`) och ett batteri med 1–4 fyllda celler, och slutskärmen stämplar "100%". Passet startas med knappen Rensa/Clear head på startsidan, på pausskärmen och i systemfältet. Det är ett fast ritual, så det behöver inte 7 varianter.
 
 **Pulspass:** `startPulse()` tar 4 olika Pulse-rörelser (`pickPulse()`), alltså ungefär 2 minuter. Det startas med knappen Puls/Pulse på startsidan, med "Puls i stället" på pausskärmen och med "Pulspaus" i systemfältet. Vanliga pauser (`pickRoutine`) tar inte med Pulse.
 
