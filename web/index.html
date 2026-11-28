@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DeskFlex – Office Movement Card</title>
+<title>DeskFlex</title>
+<meta name="description" content="Blip reminds you to stand up and stretch during the workday.">
 <meta name="theme-color" content="#e4e1d6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -187,7 +188,12 @@ html,body{height:100%}
 .btn.sm{padding:6px 10px;font-size:11px}
 .fields{display:grid;grid-template-columns:auto auto;gap:14px 22px;margin-top:auto;padding-top:18px;border-top:1.5px solid var(--ink);align-items:end;justify-content:start}
 .field small{display:block;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px;color:var(--mute)}
-.field:first-child{grid-column:1/-1}
+.field:first-child,.field:nth-child(2){grid-column:1/-1}
+.whrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hrs{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--mono)}
+.hrs .mute{font-weight:400;letter-spacing:.1em;text-transform:uppercase;margin-left:4px}
+.off-wh .hrs{opacity:.35;pointer-events:none}
+.sel{font:600 12px var(--mono);color:var(--ink);background:var(--fill);border:1.5px solid var(--ink);border-radius:0;padding:5px 6px;cursor:pointer}
 .ntxt{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .s-lib .seg{margin-bottom:4px}
 .s-lib .lib{margin-top:14px}
@@ -195,12 +201,13 @@ html,body{height:100%}
   .desk{padding:10px 10px 10px}
   .word{font-size:26px}.brand svg{width:36px;height:36px}.dymo{font-size:9px;padding:3px 7px 2px}
   .tabs button{padding:8px 11px 7px;font-size:10.5px;letter-spacing:.1em}.tabs button.on{padding-bottom:8.5px}
-  .dash{padding:16px 16px 18px;gap:12px 14px;grid-template-columns:minmax(0,1fr) 108px;grid-template-rows:auto auto auto minmax(0,1fr);
-    grid-template-areas:"stat turn" "btns btns" "ruler ruler" "left left"}
+  .dash{padding:16px 16px 18px;gap:12px 14px;grid-template-columns:minmax(0,1fr) 108px;grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"stat turn" "btns btns" "left left"}
   .dash.lib-mode{grid-template-columns:1fr;grid-template-areas:"stat" "btns" "lib";grid-template-rows:auto auto 1fr}
   .dash.lib-mode #ruler{display:none}
   .turn.s-turn{height:108px;align-self:center}.s-turn .tag3{display:none}
-  .s-stat .digits{font-size:clamp(64px,19vw,92px)}
+  .s-stat .digits{font-size:clamp(48px,15vw,92px);white-space:nowrap}
+  .dash #ruler{display:none}
   .s-btns{flex-direction:row}.s-btns .big{flex:1;padding:17px 12px}
   .s-ruler{height:40px}
   .tc svg{height:34px}
@@ -218,6 +225,19 @@ html,body{height:100%}
 .vt button{font:600 10px var(--mono);letter-spacing:.1em;padding:2px 8px}
 .vt button+button{border-left:1px solid var(--ink)}
 .vt button.on{background:var(--ink);color:var(--card)}
+.bubble{position:absolute;top:12px;left:12px;right:12px;z-index:2;max-width:300px;background:var(--fill);border:1.5px solid var(--ink);padding:9px 12px 10px;font:400 15px/1.3 var(--cond);pointer-events:none}
+.bubble::after{content:"";position:absolute;left:46px;bottom:-9px;width:14px;height:14px;background:var(--fill);border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
+.bubble b{font-weight:800}
+@media (max-width:860px){.bubble{display:none}}
+button:focus-visible,select:focus-visible{outline:2.5px solid var(--hi);outline-offset:2px}
+.wel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center}
+.wel .figw{border:1.5px solid var(--ink);aspect-ratio:1/1;max-height:62vh;position:relative}
+.wel .figw svg{width:100%;height:100%;display:block}
+.wel p{margin:0 0 6px;font-size:18px;max-width:46ch}
+.wel .steps{margin:18px 0}
+.wel .opts{display:flex;flex-wrap:wrap;gap:16px 28px;border-top:1.5px solid var(--ink);padding-top:16px;margin-top:6px}
+.kbd{font:400 11px var(--mono);letter-spacing:.08em;color:var(--mute);margin-top:12px;text-transform:uppercase}
+@media (max-width:820px),(orientation:portrait){.wel{grid-template-columns:1fr;gap:14px}.wel .figw{max-height:30vh;aspect-ratio:auto;height:30vh}.kbd{display:none}}
 .arw{animation:arw 1.4s ease-in-out infinite}
 @keyframes arw{50%{opacity:.35}}
 </style>
@@ -227,7 +247,7 @@ html,body{height:100%}
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" fill="#ff5a1f" stroke="#191c22" stroke-width="3"/><rect x="7" y="7" width="50" height="50" fill="none" stroke="#191c22" stroke-width="1.5"/><circle cx="32" cy="17.5" r="5" fill="#191c22"/><path d="M32 25v14M32 27l-9-9M32 27l9-9M32 39l-6 11M32 39l6 11" stroke="#191c22" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>
-      <div><div class="word">DESKFLEX</div><span class="dymo" id="dymo">Move card · Nº 045</span></div>
+      <div><div class="word">DESKFLEX</div><span class="dymo">Movement breaks</span></div>
     </div>
     <nav class="tabs">
       <button data-tab="home" class="on">Timer</button>
@@ -253,12 +273,13 @@ html,body{height:100%}
       <div class="tally"><span><b id="stDone">0</b>breaks</span><span><b id="stMin">0</b>min</span><span><b id="stStreak">0</b>day streak</span></div>
       <div class="fields">
         <div class="field"><small>Every</small><div class="seg" id="intSeg"></div></div>
-        <div class="field"><small>Work hours</small><button class="rock" id="whSw"><span>ON</span><span>OFF</span></button></div>
+        <div class="field"><small>Only during work hours</small><div class="whrow"><button class="rock" id="whSw"><span>ON</span><span>OFF</span></button><span class="hrs" id="whHrs"><select class="sel" id="whStart" aria-label="Work day starts"></select>–<select class="sel" id="whEnd" aria-label="Work day ends"></select><span class="mute">Mon–Fri</span></span></div></div>
         <div class="field"><small>Sound</small><button class="rock" id="sndSw"><span>ON</span><span>OFF</span></button></div>
-        <div class="field"><small>Pop-ups</small><div><button class="btn sm" id="notifBtn">Allow</button><span class="ntxt" id="notifTxt"></span></div></div>
+        <div class="field" id="notifField"><small>Notifications</small><div><button class="btn sm" id="notifBtn">Allow</button><span class="ntxt" id="notifTxt"></span></div></div>
+        <div class="field hide" id="asField"><small>Start with Windows</small><button class="rock" id="asSw"><span>ON</span><span>OFF</span></button></div>
       </div>
     </div>
-    <div class="turn s-turn home-only" id="turn"><span class="tag3">Blip · 360°</span><svg id="turn2d" style="width:100%;height:100%;display:block"></svg></div>
+    <div class="turn s-turn home-only" id="turn"><div class="bubble" id="bubble"><b>Hi, I'm Blip.</b> <span id="bubTxt"></span></div><svg id="turn2d" style="width:100%;height:100%;display:block"></svg></div>
 
     <section id="lib" class="s-lib hide">
       <div class="seg" id="filters"></div>
@@ -617,7 +638,7 @@ const EX3={
  'breathe':{keys:[{laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12},{sh:.025,laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12},{sh:.025,laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12},{laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12}],
    cam:{t:'chest',d:2,az:16,el:10},arr:[{t:'line',c:'lSh',o1:[-.14,-.18,0],o2:[-.14,.04,0],both:1},{t:'line',c:'rSh',o1:[.14,-.18,0],o2:[.14,.04,0],both:1}]},
 };
-const HERO3={id:'hero',hi:['torso'],seg:.55,keys:[{raZ:150,reZ:-28,reX:0,laZ:10},{raZ:150,reZ:24,reX:0,laZ:10}],cam:{t:'body',d:4.7,az:0,el:10,o:[0,.12,0]},arr:[]};
+const HERO3={id:'hero',hi:['torso'],seg:.55,keys:[{raZ:150,reZ:-28,reX:0,laZ:10},{raZ:150,reZ:24,reX:0,laZ:10}],cam:{t:'body',d:5.4,az:0,el:10,o:[0,.5,0]},arr:[]};
 
 let THREE_READY=false;const onThree=[];
 (()=>{const s=document.createElement('script');s.src=window.DF_THREE_URL||'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.async=true;
@@ -821,11 +842,22 @@ function chime(){if(!S.sound||!actx)return;
     o.connect(g).connect(actx.destination);o.start(t);o.stop(t+1.7)})}catch(e){}}
 
 /* ---------- state ---------- */
+const VERSION='1.2.0';
 const S=Object.assign({interval:45,workHours:true,whStart:8,whEnd:17,sound:true,paused:false,nextAt:0},store.get('settings',{}));
 const save=()=>store.set('settings',S);
-const today=()=>new Date().toISOString().slice(0,10);
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());   // local date, not UTC
+const today=()=>dayKey();
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dayKey(d)};
+const hhmm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
 let stats=store.get('stats',{day:today(),done:0,secs:0,streak:0,lastDay:null,times:[]});
 function rollStats(){if(stats.day!==today()){stats={...stats,day:today(),done:0,secs:0,times:[]};store.set('stats',stats)}if(!stats.times)stats.times=[]}
+const streakNow=()=>stats.lastDay===today()||stats.lastDay===yesterday()?(stats.streak||0):0;
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function backAt(){const n=new Date();
+  for(let i=0;i<8;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,S.whStart,0),w=d.getDay();
+    if(w>=1&&w<=5&&d>n)return (i===0?'today':i===1?'tomorrow':DAYS[w])+' at '+pad(S.whStart)+':00'}return ''}
+function statusText(){if(S.paused)return 'Reminders paused';if(!inWorkHours())return 'Off duty · back '+backAt();return 'Next break at '+hhmm(S.nextAt)}
 function inWorkHours(d=new Date()){if(!S.workHours)return true;const dw=d.getDay(),h=d.getHours()+d.getMinutes()/60;return dw>=1&&dw<=5&&h>=S.whStart&&h<S.whEnd}
 function schedule(min=S.interval){S.nextAt=Date.now()+min*60000;save();render()}
 
@@ -834,7 +866,8 @@ let swReg=null;
 const canSW=!window.DF_NO_SW&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
 if(canSW){try{navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{})}catch(e){}}
 function notifState(){try{return 'Notification' in window?Notification.permission:'unsupported'}catch(e){return 'unsupported'}}
-function renderNotif(){const s=notifState(),b=$('#notifBtn'),t=$('#notifTxt');
+const AS=window.DF_AUTOSTART||null;   // set by the Windows desktop shell
+function renderNotif(){if(window.DF_DESKTOP){$('#notifField').classList.add('hide');return}const s=notifState(),b=$('#notifBtn'),t=$('#notifTxt');
   b.classList.toggle('hide',s!=='default');t.textContent=s==='granted'?'On':s==='denied'?'Blocked':s==='unsupported'?'In-app':'';}
 $('#notifBtn').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}renderNotif()};
 function notify(){const title='Blip: time to move!',body=`You have been seated for ${S.interval} minutes. Time to stand up and stretch.`;
@@ -842,13 +875,12 @@ function notify(){const title='Blip: time to move!',body=`You have been seated f
   else try{if(notifState()==='granted'){if(swReg&&swReg.showNotification)swReg.showNotification(title,{body,icon:'icon-192.png',tag:'deskflex',requireInteraction:true});
     else{const n=new Notification(title,{body,tag:'deskflex'});n.onclick=()=>{window.focus();n.close()}}}}catch(e){}
   chime();flashTitle()}
-let flashT=null;
-function flashTitle(){clearInterval(flashT);let on=false;const orig=document.title;
+let flashT=null;const TITLE=document.title;
+function flashTitle(){clearInterval(flashT);let on=false;const orig=TITLE;
   flashT=setInterval(()=>{document.title=(on=!on)?'■ STAND UP ■':orig},1000);
   const stop=()=>{clearInterval(flashT);document.title=orig;window.removeEventListener('focus',stop)};window.addEventListener('focus',stop)}
 
 /* ---------- home ---------- */
-const pad=n=>String(n).padStart(2,'0');
 const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return (m>=60?Math.floor(m/60)+':'+pad(m%60):pad(m))+':'+pad(s%60)};
 function drawRuler(total,left){
   const r=$('#ruler');let h=`<rect x="1" y="6" width="598" height="50" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.5"/>`;
@@ -864,33 +896,51 @@ function tally(n){let s='';for(let i=0;i<n;i++){const grp=Math.floor(i/5),k=i%5,
     else s+=`<line x1="3" y1="32" x2="34" y2="12" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>`}
   return `<svg viewBox="0 0 40 46">${s}</svg>`}
 function renderTC(){rollStats();const now=new Date().getHours(),c=$('#tc');let h='';
-  for(let hr=8;hr<=17;hr++){const n=stats.times.filter(t=>Math.min(17,Math.max(8,t))===hr).length;h+=`<div class="${hr===now?'now':''}"><small>${pad(hr)}</small>${tally(Math.min(n,5))}</div>`}
+  const a=S.whStart,b=Math.max(a,S.whEnd-1);c.style.gridTemplateColumns=`repeat(${b-a+1},1fr)`;
+  for(let hr=a;hr<=b;hr++){const n=stats.times.filter(t=>Math.min(b,Math.max(a,t))===hr).length;h+=`<div class="${hr===now?'now':''}"><small>${pad(hr)}</small>${tally(Math.min(n,5))}</div>`}
   c.innerHTML=h;$('#tcDate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-  $('#stDone').textContent=stats.done;$('#stMin').textContent=Math.round(stats.secs/60);$('#stStreak').textContent=stats.streak||0}
+  $('#stDone').textContent=stats.done;$('#stMin').textContent=Math.round(stats.secs/60);$('#stStreak').textContent=streakNow()}
 let lastLeftMin=null;
+const put=(e,v,html)=>{if(e._v!==v){e._v=v;html?e.innerHTML=v:e.textContent=v}};
 function render(){
-  $('#toggleBtn').textContent=S.paused?'Resume':'Pause';
-  $('#dymo').textContent='Move card · Nº '+String(S.interval).padStart(3,'0');
-  const ck=$('#clock'),st=$('#status');
-  if(S.paused){ck.textContent='PAUSED';ck.classList.add('off');st.innerHTML='Reminders on hold';$('#ringLbl').textContent='Status';drawRuler(S.interval,null);lastLeftMin=null;return}
-  if(!inWorkHours()){ck.textContent='OFF DUTY';ck.classList.add('off');st.innerHTML='Back at '+pad(S.whStart)+':00';$('#ringLbl').textContent='Status';drawRuler(S.interval,null);lastLeftMin=null;return}
+  put($('#toggleBtn'),S.paused?'Resume':'Pause');
+  const ck=$('#clock'),st=$('#status'),bt=$('#bubTxt'),lbl=$('#ringLbl');
+  if(S.paused||!inWorkHours()){
+    ck.classList.add('off');put(lbl,'Status');
+    if(S.paused){put(ck,'PAUSED');put(st,'Reminders are on hold');put(bt,'Reminders are paused. Press Resume when you want me back.')}
+    else{put(ck,'OFF DUTY');put(st,'Back '+backAt());put(bt,`It's outside your work hours. See you ${backAt()}.`)}
+    if(lastLeftMin!==-1){drawRuler(S.interval,null);lastLeftMin=-1}return}
+  if(lastLeftMin===-1)lastLeftMin=null;
   ck.classList.remove('off');const left=S.nextAt-Date.now();ck.textContent=fmt(left);
-  $('#ringLbl').textContent='Next break in';st.innerHTML=`Every <b>${S.interval} min</b>${S.workHours?' · Mon–Fri 08–17':''}`;
+  put(lbl,'Next break in');put(st,`Every <b>${S.interval} min</b>${S.workHours?` · Mon–Fri ${pad(S.whStart)}–${pad(S.whEnd)}`:''}`,true);
+  put(bt,`I'll tell you when it's time to move. Next break at ${hhmm(S.nextAt)}.`);
   const lm=Math.max(0,left/60000);if(lastLeftMin===null||Math.abs(lm-lastLeftMin)>.05){drawRuler(S.interval,Math.min(S.interval,lm));lastLeftMin=lm}
 }
 const INTS=[20,30,45,60,90];
-function renderSeg(){const c=$('#intSeg');c.innerHTML='';
+function intSeg(c,onPick){c.innerHTML='';
   INTS.forEach(m=>{const b=document.createElement('button');b.className=S.interval===m?'on':'';b.textContent=m<60?m+'m':m===60?'1h':'1.5h';
-    b.onclick=()=>{S.interval=m;lastLeftMin=null;schedule();renderSeg();toast('Every '+m+' min')};c.appendChild(b)})}
+    b.onclick=()=>{S.interval=m;save();onPick&&onPick(m);intSeg(c,onPick)};c.appendChild(b)})}
+function renderSeg(){intSeg($('#intSeg'),m=>{lastLeftMin=null;schedule();toast('Every '+m+' min')})}
+function renderWH(){
+  const opt=(hs,v)=>hs.map(h=>`<option value="${h}"${h===v?' selected':''}>${pad(h)}:00</option>`).join('');
+  $('#whStart').innerHTML=opt([5,6,7,8,9,10,11,12],S.whStart);$('#whEnd').innerHTML=opt([12,13,14,15,16,17,18,19,20,21,22],S.whEnd);
+  $('#whSw').closest('.field').classList.toggle('off-wh',!S.workHours)}
+const whChanged=()=>{lastLeftMin=null;if(inWorkHours())schedule();renderWH();renderTC();render()};
+['#whStart','#whEnd'].forEach(id=>$(id).onchange=()=>{S.whStart=+$('#whStart').value;S.whEnd=Math.max(S.whStart+1,+$('#whEnd').value);save();whChanged()});
 const rock=(id,key,cb)=>{const b=$(id);const r=()=>b.classList.toggle('on',!!S[key]);r();b.onclick=()=>{S[key]=!S[key];save();r();cb&&cb()}};
-rock('#whSw','workHours',()=>{lastLeftMin=null;if(inWorkHours())schedule();render()});
+rock('#whSw','workHours',whChanged);
+if(AS){const b=$('#asSw'),set=on=>b.classList.toggle('on',!!on);$('#asField').classList.remove('hide');AS.get().then(set);
+  b.onclick=async()=>{const on=!b.classList.contains('on');set(on);await AS.set(on);const now=await AS.get();set(now);toast(now?'Starts with Windows':'Autostart off')}}
 rock('#sndSw','sound',()=>{if(S.sound){unlockAudio();setTimeout(chime,30)}});
 $('#toggleBtn').onclick=()=>{S.paused=!S.paused;lastLeftMin=null;if(!S.paused)schedule();save();render()};
 $('#nowBtn').onclick=()=>startRoutine();
 
-let wasOff=!inWorkHours();
-setInterval(()=>{const off=!inWorkHours();if(wasOff&&!off)schedule();wasOff=off;
-  if(!S.paused&&!off&&!breakOpen&&Date.now()>=S.nextAt){S.nextAt=Date.now()+5*60000;save();notify();showPrompt()}
+// One tick per second. A long gap between ticks means the computer slept or was locked:
+// then start a fresh interval instead of nagging the moment it wakes up.
+let wasOff=!inWorkHours(),lastTick=Date.now();
+setInterval(()=>{const now=Date.now(),slept=now-lastTick>5*60000;lastTick=now;const off=!inWorkHours();
+  if((wasOff&&!off)||(slept&&!off&&!breakOpen))schedule();wasOff=off;
+  if(!S.paused&&!off&&!breakOpen&&now>=S.nextAt){S.nextAt=now+5*60000;save();notify();showPrompt()}
   render()},1000);
 
 /* ---------- tabs & library ---------- */
@@ -925,17 +975,19 @@ function mountFig(e){
   if(!stage3){svg.style.display='block';$('#dragTag').style.display='none';svg.innerHTML='';animate(svg,e)}
 }
 if(!THREE_READY)onThree.push(()=>{const e=routine[idx];if(breakOpen&&$('#efig3')&&!stage3&&S.view3d!==false)mountFig(e)});
-function closeOv(){drop3();ov.classList.add('hide');breakOpen=false;clearInterval(timer);sheet.innerHTML='';document.body.style.overflow='';try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function closeOv(){drop3();ov.classList.add('hide');breakOpen=false;clearInterval(timer);sheet.innerHTML='';document.body.style.overflow='';try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  try{window.DF_DONE&&window.DF_DONE()}catch(e){}}
 function pickRoutine(){const areas=['Neck','Shoulders','Back','Arms','Legs','Eyes'].sort(()=>Math.random()-.5).slice(0,3);
   return areas.map(a=>{const xs=EX.filter(e=>e.area===a);return xs[Math.floor(Math.random()*xs.length)]})}
 function stripHTML(){return `<div class="strip">${['Save your work','Stand up','Stretch'].map((t,i)=>`<div class="panel"><svg id="q${i}"></svg><div class="cap"><span class="num">${i+1}</span>${t}</div></div>`).join('')}</div>`}
-function showPrompt(){try{window.DF_SHOW&&window.DF_SHOW()}catch(e){}openOv();const preview=pickRoutine();
+function showPrompt(){try{window.DF_SHOW&&window.DF_SHOW()}catch(e){}openOv();const preview=pickRoutine(),total=preview.reduce((a,e)=>a+e.secs,0);
   sheet.innerHTML=`<div class="band"><span>■ Attention</span><span>${pad(new Date().getHours())}:${pad(new Date().getMinutes())}${fsBtn()}</span></div>
    <div class="cbody center"><div class="k" style="margin-bottom:10px">Blip says</div><h3>You have been seated<br>for ${S.interval} minutes.</h3>
-   <p style="margin:0 0 18px;font-size:18px">Time to stand up and stretch. It takes 90 seconds. You can hold your coffee, just don't spill it.</p>
+   <p style="margin:0 0 18px;font-size:18px">Time to stand up and stretch. It takes ${total} seconds. You can hold your coffee, just don't spill it.</p>
    ${stripHTML()}
    <div class="meta" style="margin-top:12px">On the card today: ${preview.map(e=>e.name).join(' / ')}</div>
-   <div class="btns"><button class="btn go" id="pGo">Begin · 90 sec</button><button class="btn" id="pSnz">Snooze 5 min</button><button class="btn" id="pSkip">Skip</button></div></div>`;
+   <div class="btns"><button class="btn go" id="pGo" data-enter>Begin · ${total} sec</button><button class="btn" id="pSnz" data-esc>Snooze 5 min</button><button class="btn" id="pSkip">Skip this one</button></div>
+   <div class="kbd">Enter = begin · Esc = snooze</div></div>`;
   PANELS.forEach((p,i)=>animate($('#q'+i),p));
   $('#pGo').onclick=()=>startRoutine(preview);
   $('#pSnz').onclick=()=>{closeOv();schedule(5);toast('Snoozed 5 min')};
@@ -952,7 +1004,8 @@ function showEx(){
      <ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
      <div class="cd"><div class="digits" id="cnt">${remain}</div><div class="mute">seconds<br>remaining</div></div>
      <div class="pbar"><div id="bar"></div></div>
-     <div class="btns"><button class="btn go" id="eNext">${idx<routine.length-1?'Next':'Finish'}</button><button class="btn" id="ePause">Pause</button><button class="btn" id="eStop">Stop</button></div>
+     <div class="btns"><button class="btn go" id="eNext" data-enter>${idx<routine.length-1?'Next':'Finish'}</button><button class="btn" id="ePause" data-space>Pause</button><button class="btn" id="eStop" data-esc>Stop</button></div>
+     <div class="kbd">Enter = ${idx<routine.length-1?'next':'finish'} · Space = pause · Esc = stop</div>
     </div></div>`;
   mountFig(e);
   $('#vt').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.view3d=b.dataset.v==='3';save();mountFig(e)});
@@ -965,31 +1018,61 @@ function showEx(){
 function next(secs){doneSecs+=secs;if(idx<routine.length-1){idx++;chime();showEx()}else finish(false)}
 function finish(stopped){
   drop3();clearInterval(timer);
-  if(doneSecs>=10){rollStats();stats.done++;stats.secs+=doneSecs;stats.times.push(new Date().getHours());
-    const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
-    if(stats.lastDay!==today())stats.streak=(stats.lastDay===y?(stats.streak||0):0)+1;stats.lastDay=today();store.set('stats',stats)}
+  const logged=doneSecs>=10;
+  if(logged){rollStats();stats.done++;stats.secs+=doneSecs;stats.times.push(new Date().getHours());
+    if(stats.lastDay!==today())stats.streak=(stats.lastDay===yesterday()?(stats.streak||0):0)+1;stats.lastDay=today();store.set('stats',stats)}
   schedule();renderTC();
   if(stopped){closeOv();return}
   chime();
   sheet.innerHTML=`<div class="band"><span>Inspection passed</span><span>${pad(new Date().getHours())}:${pad(new Date().getMinutes())}</span></div>
    <div class="cbody center" style="text-align:center"><div><div class="stamp">DONE</div></div>
-   <h3>Break Nº ${stats.done} logged.</h3>
-   <p style="margin:0;font-size:16px">Blip stamped it on today's time card. Next break in ${S.interval} minutes.</p>
-   <div class="btns" style="justify-content:center;margin-top:20px"><button class="btn go" id="fOk">Back to work</button><button class="btn" id="fMore">One more</button></div></div>`;
+   <h3>${logged?`Break Nº ${stats.done} logged.`:'That was quick.'}</h3>
+   <p style="margin:0;font-size:16px">${logged?"Blip stamped it on today's time card.":"Breaks shorter than 10 seconds don't go on the time card."} Next break in ${S.interval} minutes.</p>
+   <div class="btns" style="justify-content:center;margin-top:20px"><button class="btn go" id="fOk" data-enter data-esc>Back to work</button><button class="btn" id="fMore">One more</button></div></div>`;
   $('#fOk').onclick=closeOv;
   $('#fMore').onclick=()=>startRoutine([EX[Math.floor(Math.random()*EX.length)]]);
 }
 ov.addEventListener('click',e=>{if(e.target===ov&&sheet.querySelector('#fOk'))closeOv()});
+/* ---------- first run: one screen that explains everything ---------- */
+function showWelcome(){openOv();
+  sheet.innerHTML=`<div class="band"><span>Welcome to DeskFlex</span><span>v${VERSION}</span></div>
+   <div class="cbody center"><div class="wel">
+    <div class="figw"><svg id="wfig"></svg></div>
+    <div><div class="k" style="margin-bottom:10px">Blip says</div><h3>Hi, I'm Blip.</h3>
+     <p>Sitting still all day is hard on your body. I'll remind you to get up and do three short exercises. It takes about 90 seconds.</p>
+     <ol class="steps"><li>I count down to your next break.</li><li>When it's time, I pop up and show you what to do.</li><li>Follow along. Every break goes on today's time card.</li></ol>
+     <div class="opts"><div class="field"><small>Remind me every</small><div class="seg" id="wInt"></div></div>
+      ${AS?'<div class="field"><small>Start with Windows</small><button class="rock on" id="wAs"><span>ON</span><span>OFF</span></button></div>':''}</div>
+     <div class="btns" style="margin-top:22px"><button class="btn go" id="wGo" data-enter data-esc>Got it · start</button><button class="btn" id="wTry">Try a break now</button></div>
+    </div></div></div>`;
+  animate($('#wfig'),{frame:'full',seg:.55,hi:['torso'],keys:[{ra:150,rb:-30},{ra:150,rb:25}]});
+  intSeg($('#wInt'));
+  const wAs=$('#wAs');if(wAs)wAs.onclick=()=>wAs.classList.toggle('on');
+  const done=()=>{store.set('welcomed',VERSION);if(AS)AS.set(!!(wAs&&wAs.classList.contains('on'))).then(()=>{const b=$('#asSw');AS.get().then(on=>b&&b.classList.toggle('on',on))});
+    S.paused=false;schedule();renderSeg()};
+  $('#wGo').onclick=()=>{done();closeOv();toast(`Next break in ${S.interval} min`)};
+  $('#wTry').onclick=()=>{done();startRoutine()};
+}
+
+/* ---------- keyboard: Enter = main button, Esc = way out, Space = pause ---------- */
+document.addEventListener('keydown',e=>{
+  if(!breakOpen||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+  const onCtl=e.target&&e.target.closest&&e.target.closest('button,select');
+  const b=e.key==='Escape'?sheet.querySelector('[data-esc]'):onCtl?null:e.key==='Enter'?sheet.querySelector('[data-enter]'):e.key===' '?sheet.querySelector('[data-space]'):null;
+  if(b){e.preventDefault();b.click()}});
+
 function toast(t){const n=$('#toast');$('#toastTxt').textContent=t;n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),1800)}
 
-if(!S.nextAt||S.nextAt<Date.now()-6*3600e3)schedule();
+// Never pop a break the moment the app starts (e.g. at Windows login): start a fresh interval instead.
+if(!S.nextAt||S.nextAt<Date.now()||S.nextAt-Date.now()>S.interval*60000)schedule();
 if(canSW)navigator.serviceWorker.addEventListener?.('message',ev=>{if(ev.data==='start-break')startRoutine()});
-renderSeg();renderNotif();renderTC();render();
-window.DF={start:()=>startRoutine(),toggle:()=>$('#toggleBtn').click(),paused:()=>!!S.paused,toast:t=>toast(t)};
+renderSeg();renderWH();renderNotif();renderTC();render();
+window.DF={start:()=>{if(!breakOpen||!sheet.querySelector('#eNext'))startRoutine()},toggle:()=>$('#toggleBtn').click(),paused:()=>!!S.paused,status:statusText,toast:t=>toast(t)};
 animate($('#turn2d'),{frame:'full',seg:.55,hi:['torso'],keys:[{ra:150,rb:-30},{ra:150,rb:25}]});
 function mountHero(){const R=r3();if(!R)return;const s=R.Stage($('#turn'),HERO3,{def:HERO3,turntable:true});if(s)$('#turn2d').style.display='none'}
 if(THREE_READY)mountHero();else onThree.push(mountHero);
 if(location.hash==='#break')startRoutine();
+else if(!store.get('welcomed',null))showWelcome();
 })();
 </script>
 </body>

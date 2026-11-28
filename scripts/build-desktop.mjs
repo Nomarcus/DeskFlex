@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 // Bygger skrivbordsappen (Neutralino) från web/index.html.
-//   npm run build:win   ->  dist/DeskFlex.exe            (Windows, en enda fil)
-//   npm run build:all   ->  + dist/DeskFlex-mac-*, dist/DeskFlex-linux-x64
-// Fungerar på Windows, macOS och Linux. Kräver bara Node 18+ och `npm install`.
+//   npm run build:win    ->  dist/DeskFlex.exe                     (Windows, en fil, ingen installation)
+//   npm run build:setup  ->  + dist/DeskFlex-Setup-<version>.exe   (installationsprogram, kräver NSIS)
+//   npm run build:all    ->  + dist/DeskFlex-mac-*, dist/DeskFlex-linux-x64
+//   npm run release      ->  allt ovan
+// Fungerar på Windows, macOS och Linux. Kräver Node 18+ och `npm install` (+ NSIS för --setup).
+// Signerar exe-filerna om ett certifikat är konfigurerat, se scripts/sign.mjs.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { sign, signingConfigured } from './sign.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = path.join(ROOT, 'web');
@@ -15,6 +20,16 @@ const RES = path.join(DESK, 'resources');
 const NM = path.join(ROOT, 'node_modules');
 const OUT = path.join(ROOT, 'dist');
 const ALL = process.argv.includes('--all');
+const SETUP = process.argv.includes('--setup');
+
+// Versionen finns på tre ställen. Ändra med: npm run set-version -- 1.3.0
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const cfgVersion = JSON.parse(fs.readFileSync(path.join(DESK, 'neutralino.config.json'), 'utf8')).version;
+const appVersion = (fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').match(/const VERSION='([^']+)'/) || [])[1];
+if (cfgVersion !== VERSION || appVersion !== VERSION) {
+  console.error(`Versionerna stämmer inte: package.json ${VERSION}, neutralino.config.json ${cfgVersion}, index.html ${appVersion}.\nKör: npm run set-version -- ${VERSION}`);
+  process.exit(1);
+}
 
 const neu = (...args) => execFileSync(process.execPath, [path.join(NM, '@neutralinojs/neu/bin/neu.js'), ...args], { cwd: DESK, stdio: 'inherit' });
 const cp = (a, b) => { fs.mkdirSync(path.dirname(b), { recursive: true }); fs.copyFileSync(a, b); };
@@ -71,7 +86,9 @@ neu('build', '--release', '--embed-resources');
 // 4. Kopiera ut till dist/
 const built = path.join(DESK, 'dist', 'deskflex');
 fs.mkdirSync(OUT, { recursive: true });
-cp(path.join(built, 'deskflex-win_x64.exe'), path.join(OUT, 'DeskFlex.exe'));
+const EXE = path.join(OUT, 'DeskFlex.exe');
+cp(path.join(built, 'deskflex-win_x64.exe'), EXE);
+if (signingConfigured()) { step('Signerar DeskFlex.exe…'); sign(EXE); }
 const made = ['dist/DeskFlex.exe'];
 if (ALL) {
   for (const [from, to] of [['deskflex-mac_arm64', 'DeskFlex-mac-arm64'], ['deskflex-mac_x64', 'DeskFlex-mac-x64'], ['deskflex-linux_x64', 'DeskFlex-linux-x64']]) {
@@ -80,4 +97,31 @@ if (ALL) {
     made.push('dist/' + to);
   }
 }
-console.log('\n✓ Klart: ' + made.join(', '));
+// 5. Installationsprogram (NSIS)
+if (SETUP) {
+  step('Bygger installationsprogrammet…');
+  const makensis = [
+    process.env.MAKENSIS,
+    'C:\\Program Files (x86)\\NSIS\\makensis.exe',
+    'C:\\Program Files\\NSIS\\makensis.exe',
+  ].find((p) => p && fs.existsSync(p)) || 'makensis';
+  const ico = path.join(DESK, '.tmp', 'app.ico');
+  const png2icons = createRequire(import.meta.url)('png2icons');
+  fs.mkdirSync(path.dirname(ico), { recursive: true });
+  fs.writeFileSync(ico, png2icons.createICO(fs.readFileSync(path.join(DESK, 'icons', 'app.png')), png2icons.BICUBIC, 0, true, true));
+  const setup = path.join(OUT, `DeskFlex-Setup-${VERSION}.exe`);
+  const defs = [`-DVERSION=${VERSION}`, `-DEXE=${EXE}`, `-DICON=${ico}`, `-DOUTFILE=${setup}`];
+  if (signingConfigured()) defs.push(`-DSIGNCMD="${process.execPath}" "${path.join(ROOT, 'scripts', 'sign.mjs')}" "%1"`);
+  try {
+    execFileSync(makensis, ['-V2', '-INPUTCHARSET', 'UTF8', ...defs, path.join(ROOT, 'installer', 'deskflex.nsi')], { stdio: 'inherit' });
+  } catch (e) {
+    if (e.code === 'ENOENT') {
+      console.error('\nHittar inte NSIS (makensis). Installera det:\n  Windows: winget install NSIS.NSIS\n  macOS:   brew install makensis\n  Linux:   sudo apt install nsis');
+      process.exit(1);
+    }
+    throw e;
+  }
+  made.push(`dist/DeskFlex-Setup-${VERSION}.exe`);
+}
+
+console.log('\n✓ Klart (v' + VERSION + (signingConfigured() ? ', signerad' : ', osignerad') + '): ' + made.join(', '));

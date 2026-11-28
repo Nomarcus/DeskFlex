@@ -1,7 +1,7 @@
 {
-  "name": "DeskFlex – Office Movement Card",
+  "name": "DeskFlex",
   "short_name": "DeskFlex",
-  "description": "Reminds you to take short stretch breaks at your desk, with simple animated exercises.",
+  "description": "Blip reminds you to stand up and stretch during the workday.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

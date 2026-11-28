@@ -1,4 +1,4 @@
-const CACHE='deskflex-v3';
+const CACHE='deskflex-1.2.0';
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).then(()=>c.add(CDN).catch(()=>{}))));self.skipWaiting()});

@@ -1,6 +1,6 @@
 # DeskFlex – med Blip
 
-Pausapp för kontorsarbetare. Var 20–90:e minut säger maskoten **Blip** till att man ska resa sig, och sedan visar han tre korta övningar i helskärm. Produkten ägs av **MPAI – Marcus Petersson AI**.
+Pausapp för kontorsarbetare. Var 20–90:e minut säger maskoten **Blip** till att man ska resa sig, och sedan visar han tre korta övningar i helskärm. Produkten ägs av **MPAI – Marcus Petersson AI** och distribueras främst som Windows-app (installationsprogram + portabel exe).
 
 - Svara på **svenska**. Appens gränssnitt är på **engelska**.
 - Marcus är systemutvecklare. Var konkret och visa hellre än att förklara.
@@ -13,7 +13,12 @@ web/sw.js, manifest     PWA (offline och "installera som app" i webbläsaren)
 desktop/desktop.js      Skrivbordsskalet: systemfält, popup vid paus, autostart, lagring
 desktop/neutralino.config.json   Fönster, exe-metadata (MPAI) och ikon
 desktop/icons/          app.png (exe- och fönsterikon), tray.png
-scripts/build-desktop.mjs        Bygger dist/DeskFlex.exe från web/index.html
+installer/deskflex.nsi  Windows-installationsprogrammet (NSIS, per användare, ingen admin)
+scripts/build-desktop.mjs        Bygger exe, installationsprogram och Mac/Linux från web/index.html
+scripts/sign.mjs        Kodsignering (gör inget om inget certifikat är satt)
+scripts/set-version.mjs Sätter versionen på alla ställen
+.github/workflows/release.yml    CI: bygger allt, och publicerar en release vid tagg v*
+PUBLICERA.md            Hur man släpper en ny version och signerar
 ```
 
 ## Kommandon
@@ -23,9 +28,12 @@ scripts/build-desktop.mjs        Bygger dist/DeskFlex.exe från web/index.html
 | `npm install` | En gång |
 | `npm run dev` | Kör webbversionen på http://localhost:5173 |
 | `npm run build:win` | Bygger `dist/DeskFlex.exe` (en fil, ingen installation) |
+| `npm run build:setup` | + `dist/DeskFlex-Setup-<version>.exe` (kräver NSIS) |
 | `npm run build:all` | Bygger även för Mac och Linux |
+| `npm run release` | Allt ovan |
+| `npm run set-version -- 1.3.0` | Ny version i package.json, neutralino.config.json, index.html och sw.js |
 
-Första bygget hämtar Neutralino-binärer (~20 MB) till `desktop/bin/`.
+Första bygget hämtar Neutralino-binärer (~20 MB) till `desktop/bin/`. Bygget stoppar om versionerna inte stämmer överens.
 
 ## Designregler (bryt inte dessa)
 
@@ -34,6 +42,8 @@ Första bygget hämtar Neutralino-binärer (~20 MB) till `desktop/bin/`.
 - **Startsidan får plats på EN skärm utan skroll** (1440×900, 1280×720, 390×844, 375×667). Status och START BREAK ligger alltid högst upp.
 - **Övningsvyn är helskärm.** Figuren fyller ca 2/3 av ytan och texten står bredvid (under på mobil).
 - **Orange = den kroppsdel som jobbar**, streckad kontur = startläget och orange pilar = rörelsen.
+- **Man ska fatta direkt.** Första starten visar en välkomstskärm (`showWelcome()`, sparas som `df_welcomed`). Blips pratbubbla på startsidan säger alltid vad som händer härnäst. Skriv korta, konkreta texter på engelska.
+- **Tangentbord i helskärmsvyerna:** knappen med `data-enter` = Enter, `data-esc` = Esc och `data-space` = mellanslag. Ge nya vyer samma attribut.
 
 ## Blip (maskoten)
 
@@ -66,17 +76,27 @@ Varje övning finns på **två** ställen. Lägg till på båda:
 
 `pickRoutine()` slumpar 3 övningar från olika områden (Breath ingår inte).
 
+## Timern – regler som är lätta att bryta
+
+- Datum är **lokala** (`dayKey()`), inte UTC.
+- Appen poppar **aldrig** upp en paus direkt vid start eller efter viloläge. Ligger `nextAt` i det förflutna, eller har det gått mer än 5 minuter mellan två tick, startar ett nytt intervall.
+- Arbetstiderna (`whStart`/`whEnd`, mån–fre) styr både timern och tidkortets kolumner.
+
 ## Skrivbordsappen (Neutralino)
 
 `desktop.js` laddas före appskriptet och kopplar in sig via de här krokarna i `web/index.html`:
-`window.DF` (start/toggle/paused/toast), `DF_NOTIFY`, `DF_SHOW` (visa, maximera, överst), `DF_PERSIST` (backup av localStorage till `.storage/` bredvid exe-filen), `DF_THREE_URL` (lokal three.js), `DF_NO_SW`.
+`window.DF` (start/toggle/paused/status/toast), `DF_DESKTOP`, `DF_NOTIFY`, `DF_SHOW` (visa, maximera, överst), `DF_DONE` (pausen stängd: göm fönstret igen om det var gömt), `DF_AUTOSTART` (get/set, bara Windows), `DF_PERSIST` (backup av inställningar), `DF_THREE_URL` (lokal three.js), `DF_NO_SW`.
 
-- Stänger man fönstret göms det bara, och appen ligger kvar i systemfältet (Open / Start break now / Pause / Quit).
-- "Start with Windows" skrivs till `HKCU\…\Run` med `--hidden`. Det kräver inga adminrättigheter.
-- Exe-filen är **osignerad**, så SmartScreen varnar (*Mer information → Kör ändå*). För företag behövs ett kodsigneringscertifikat.
+- Stänger man fönstret göms det bara, och appen ligger kvar i systemfältet. Menyn visar status ("Next break at 14:35") och Open / Start a break now / Pause / Quit.
+- **En instans:** startar man appen igen visas den som redan körs, och den nya avslutas (hjärtslag i Neutralino storage).
+- Data (storage, WebView-data) ligger i användarens app-datamapp (`dataLocation`/`storageLocation: "system"`), aldrig bredvid exe-filen. Loggning är avstängd.
+- "Start with Windows" väljs på välkomstskärmen och i inställningarna. Det skrivs till `HKCU\…\Run` med `--hidden` och kräver inga adminrättigheter. Avinstallationen tar bort det.
+- `nativeAllowList` är så snäv som möjligt. Lägg bara till de API:er som faktiskt används.
+- Osignerad exe ger en SmartScreen-varning. Se `PUBLICERA.md` för hur man signerar.
 
 ## Innan du säger att något är klart
 
 - Ingen skroll på startsidan i storlekarna ovan.
 - Nya eller ändrade övningar ser rätt ut i **både** 2D och 3D. Ta helst skärmdumpar med Playwright, och kolla särskilt riktningar och tecken.
 - Inga fel i konsolen.
+- Ändrar du `desktop.js`, konfigurationen eller installationsprogrammet ska du köra `npm run release` och se att allt byggs. Linux-exen kan startas med `xvfb-run` för att testa skalet.

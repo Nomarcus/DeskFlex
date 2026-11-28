@@ -1,8 +1,17 @@
 # DeskFlex – med Blip
 
-Pausappen från **MPAI**. Blip säger till när det är dags att resa sig och visar korta övningar i 2D och 3D.
+Pausappen från **MPAI**. Blip säger till när det är dags att resa sig och visar tre korta övningar i 2D och 3D. Allt körs lokalt och ingen data lämnar datorn.
 
-## Kom igång i Claude Code
+## Ladda ner (för användare)
+
+Hämta den senaste versionen under **Releases** på GitHub:
+
+- `DeskFlex-Setup-x.y.z.exe`: rekommenderas. Installerar för din användare utan adminrättigheter, lägger DeskFlex i Start-menyn och kan avinstalleras under *Inställningar → Appar*.
+- `DeskFlex.exe`: portabel version, en fil som startas direkt utan installation.
+
+Första gången visar Blip en välkomstskärm. Där väljer du hur ofta du vill bli påmind och om appen ska starta med Windows. Sedan ligger DeskFlex i systemfältet vid klockan.
+
+## Utveckla
 
 ```bash
 cd DeskFlex
@@ -17,8 +26,12 @@ Prova till exempel:
 
 ## Kommandon
 
-- `npm run dev`: webbversionen på http://localhost:5173
-- `npm run build:win`: bygger `dist/DeskFlex.exe`
-- `npm run build:all`: bygger även för Mac och Linux
+| | |
+|---|---|
+| `npm run dev` | Webbversionen på http://localhost:5173 |
+| `npm run build:win` | `dist/DeskFlex.exe` |
+| `npm run build:setup` | + `dist/DeskFlex-Setup-<version>.exe` (kräver [NSIS](https://nsis.sourceforge.io): `winget install NSIS.NSIS`) |
+| `npm run release` | Allt, även Mac och Linux |
+| `npm run set-version -- 1.3.0` | Ny version överallt |
 
-Mer om arkitekturen, övningsformatet och designreglerna finns i `CLAUDE.md`.
+Hur man släpper en ny version och signerar exe-filen står i [`PUBLICERA.md`](PUBLICERA.md). Arkitekturen, övningsformatet och designreglerna finns i [`CLAUDE.md`](CLAUDE.md).
