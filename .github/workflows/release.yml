@@ -1,13 +1,13 @@
 # Builds DeskFlex for Windows (installer + portable exe), macOS and Linux.
 # - Every push and pull request: build and keep the files as a workflow artifact.
-# - Push a tag like v1.2.0: also publish a GitHub Release with the files attached.
+# - Push to main with a new version (npm run set-version -- x.y.z): also create the tag
+#   vx.y.z and publish a GitHub Release with the files attached. Same version again = no new release.
 # Code signing is optional, see PUBLICERA.md (secrets DESKFLEX_PFX_BASE64 + DESKFLEX_PFX_PASSWORD).
 name: Build
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -30,13 +30,17 @@ jobs:
 
       - run: npm ci
 
-      - name: Check that the tag matches the app version
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Is this a new version?
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           v=$(node -p "require('./package.json').version")
-          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match package.json version $v. Run: npm run set-version -- ${GITHUB_REF_NAME#v}"
-            exit 1
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ "$GITHUB_REF" = "refs/heads/main" ] && ! gh release view "v$v" >/dev/null 2>&1; then
+            echo "new=true" >> "$GITHUB_OUTPUT"; echo "New version v$v: will publish a release."
+          else
+            echo "new=false" >> "$GITHUB_OUTPUT"; echo "v$v is already released (or not on main): build only."
           fi
 
       - name: Build
@@ -59,10 +63,12 @@ jobs:
           path: dist/*
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.ver.outputs.new == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          name: DeskFlex ${{ github.ref_name }}
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: DeskFlex ${{ steps.ver.outputs.tag }}
           generate_release_notes: true
           files: |
             dist/DeskFlex-Setup-*.exe

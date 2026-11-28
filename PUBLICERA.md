@@ -5,20 +5,20 @@
 ```bash
 npm run set-version -- 1.3.0
 git commit -am "DeskFlex 1.3.0"
-git tag v1.3.0
-git push && git push --tags
+git push
 ```
 
-GitHub Actions (`.github/workflows/release.yml`) bygger sedan allt och skapar en release med:
+GitHub Actions (`.github/workflows/release.yml`) ser att versionen är ny, skapar taggen `v1.3.0` och publicerar en release med:
 
 | Fil | Till vem |
 |---|---|
 | `DeskFlex-Setup-1.3.0.exe` | Alla. Installerar per användare utan admin, och syns i Start-menyn och under *Appar*. Tyst installation: `/S` |
 | `DeskFlex.exe` | Den som vill köra appen utan att installera |
 | `DeskFlex-mac-*`, `DeskFlex-linux-x64` | Mac och Linux |
+| `DeskFlex-Setup.exe` | Samma installationsprogram utan versionsnummer, för den fasta länken `releases/latest/download/DeskFlex-Setup.exe` |
 | `SHA256SUMS.txt` | Kontrollsummor |
 
-Varje push till `main` bygger också, och filerna sparas som en artefakt på körningen.
+Pushar du utan ny version byggs allt ändå, och filerna sparas som en artefakt på körningen. Webbversionen på https://nomarcus.github.io/deskflex/ uppdateras vid varje push till `main`.
 
 ## 2. Testa på en riktig Windows-dator innan du delar länken
 
