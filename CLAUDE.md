@@ -2,7 +2,12 @@
 
 Pausapp för kontorsarbetare. Var 20–90:e minut säger maskoten **Flex** till att man ska resa sig, och sedan visar han tre korta övningar i helskärm. Produkten ägs av **MPAI – Marcus Petersson AI** och distribueras främst som Windows-app (installationsprogram + portabel exe).
 
-- Svara på **svenska**. Appens gränssnitt är på **engelska**.
+- Svara på **svenska**.
+- **Appen finns på engelska och svenska.** Varje ny eller ändrad text ska finnas på BÅDA språken, alltid:
+  - Gränssnittstexter ligger i ordboken `L = {en:{…}, sv:{…}}` högst upp i skriptet. Använd `t('nyckel', {platshållare})` i JS och `data-t="nyckel"` i statisk HTML.
+  - Övningar har sin svenska text i fältet `sv: ['Namn', ['steg 1','steg 2','steg 3']]` direkt i `EX`-posten.
+  - Systemfältet (`desktop.js`) hämtar texterna via `window.DF.t`. Installationsprogrammet har `LangString` för båda språken.
+  - Språket är `S.lang` (`auto`/`en`/`sv`). `auto` följer datorns språk. EN/SV-knappen sitter i sidhuvudet och på välkomstskärmen, och ett byte laddar om sidan.
 - Marcus är systemutvecklare. Var konkret och visa hellre än att förklara.
 
 ## Struktur
@@ -49,7 +54,7 @@ Första bygget hämtar Neutralino-binärer (~20 MB) till `desktop/bin/`. Bygget 
 - **Startsidan får plats på EN skärm utan skroll** (1440×900, 1280×720, 390×844, 375×667). Status och START BREAK ligger alltid högst upp.
 - **Övningsvyn är helskärm.** Figuren fyller ca 2/3 av ytan och texten står bredvid (under på mobil).
 - **Orange = den kroppsdel som jobbar**, streckad kontur = startläget och orange pilar = rörelsen.
-- **Man ska fatta direkt.** Första starten visar en välkomstskärm (`showWelcome()`, sparas som `df_welcomed`). Flex pratbubbla på startsidan säger alltid vad som händer härnäst. Skriv korta, konkreta texter på engelska.
+- **Man ska fatta direkt.** Första starten visar en välkomstskärm (`showWelcome()`, sparas som `df_welcomed`) med Flex i 3D (`WAVE3`, kontorsstolen bredvid, kameran sveper in; 2D är bara reserv). Flex pratbubbla på startsidan säger alltid vad som händer härnäst. Skriv korta, konkreta texter på engelska.
 - **Tangentbord i helskärmsvyerna:** knappen med `data-enter` = Enter, `data-esc` = Esc och `data-space` = mellanslag. Ge nya vyer samma attribut.
 
 ## Flex (maskoten)
@@ -70,17 +75,19 @@ Han ritas på två sätt:
 Varje övning finns på **två** ställen. Lägg till på båda:
 
 1. **`EX`-listan (2D + texter)**
-   `{id, name, area, seated|view:'side', frame, hi, secs, seg, keys, arrows, steps}`
+   `{id, name, area, seated|view:'side', frame, hi, secs, seg, keys, arrows, steps, sv, away}`
+   - `sv`: svenskt namn och svenska steg (obligatoriskt).
+   - `away: 1`: användaren tittar inte på skärmen (blundar, tittar ut genom fönstret …). När tiden är slut hörs två tydliga pip, även om Ljud är av. Övningsvyn visar en ruta med "Ett pip säger till när du ska titta tillbaka", och stegen ska också säga det.
    - `area`: Neck | Shoulders | Back | Arms | Legs | Eyes | Breath
    - `frame`: `head` | `upper` | `full` (kamerazoom)
    - `hi`: delar som blir orange: `neck` `shoulders` `arms` `torso` `legs` `eyes`
    - `seg`: sekunder per nyckelbild. `keys` interpoleras i en loop.
-   - **2D framifrån**: `tilt` (huvudlutning, grader, − = vänster), `turn` (−1..1), `nod` (+ = ner), `sh` (axlar upp, px), `lean` (sidböj, − = vänster), `la/ra` (arm från hängande, 90 = rakt ut, 180 = upp, − = över kroppen), `lb/rb` (armbåge), `ll/rl` (ben ut), `lk/rk` (knä), `lt/rt` (lårlängd, 0.3 = sittande, 0.35 = knä mot betraktaren), `ls/rs` (smalbenslängd), `rise` (px upp), `ex/ey` (blick −1..1)
+   - **2D framifrån**: `tilt` (huvudlutning, grader, − = vänster), `turn` (−1..1), `nod` (+ = ner), `sh` (axlar upp, px), `lean` (sidböj, − = vänster), `la/ra` (arm från hängande, 90 = rakt ut, 180 = upp, − = över kroppen), `lb/rb` (armbåge), `ll/rl` (ben ut), `lk/rk` (knä), `lt/rt` (lårlängd, 0.3 = sittande, 0.35 = knä mot betraktaren), `ls/rs` (smalbenslängd), `rise` (px upp), `ex/ey` (blick −1..1), `shut` (1 = blundar; orange ögonlock när `hi` har `eyes`)
    - **2D från sidan** (tittar åt höger): `nod`, `tuck` (px bakåt), `lean` (+ framåt), `a` (axel, 90 = rakt fram, − = bakåt), `b` (armbåge), `w` (handled, + = fingrar upp), `kx` (smalben från lodrätt, 84 = rakt fram), `th` (lårlyft), `ft` (fot, + = tår upp)
    - **2D-pilar** (figurkoordinater: höft ≈ 100,118, nacke 100,74, huvud ≈ 100,57; vinklar 0 = höger, 90 = ner): `{t:'arc',c,r,a:[från,till],both}`, `{t:'ell',c,rx,ry,a}`, `{t:'line',p:[x1,y1,x2,y2],both}`
 
 2. **`EX3[id]` (3D)**: `{keys, cam, arr}`
-   - **3D-parametrar**: `hX` (nick, + = ner), `hY` (vrid), `hZ` (lutning, + = vänster), `tuck` (m), `sX` (+ framåt), `sY` (vrid bål), `sZ` (sidböj, + = vänster), `sh`/`shZ` (m), `laZ/raZ` (arm ut åt sidan, 90 = vågrät, 170 = upp, − = över kroppen), `laX/raX` (från hängande: + = framåt. När armen pekar uppåt: + = bakåt), `leX/reX` (armbåge), `leZ/reZ` (armbåge i armens plan), `lw/rw` (handled), `ltX/rtX` (lår fram), `ltZ/rtZ` (lår ut), `lkX/rkX` (knä), `lft/rft` (fot, + = tår upp), `rise` (tåhävning), `ex/ey`
+   - **3D-parametrar**: `hX` (nick, + = ner), `hY` (vrid), `hZ` (lutning, + = vänster), `tuck` (m), `sX` (+ framåt), `sY` (vrid bål), `sZ` (sidböj, + = vänster), `sh`/`shZ` (m), `laZ/raZ` (arm ut åt sidan, 90 = vågrät, 170 = upp, − = över kroppen), `laX/raX` (från hängande: + = framåt. När armen pekar uppåt: + = bakåt), `leX/reX` (armbåge), `leZ/reZ` (armbåge i armens plan), `lw/rw` (handled), `ltX/rtX` (lår fram), `ltZ/rtZ` (lår ut), `lkX/rkX` (knä), `lft/rft` (fot, + = tår upp), `rise` (tåhävning), `ex/ey`, `shut` (1 = blundar)
    - `SEAT3` och `UP0` är färdiga baslägen.
    - `cam`: `{t: ankare, d: avstånd i m, az: grader (0 = framifrån, ≈ −70 = från sidan så att Flex tittar åt höger som i 2D), el, o:[x,y,z]}`
    - Ankare: `head neck chest pelvis body knees lSh rSh lEl rEl lHand rHand lKnee rKnee lHeel rHeel`
@@ -107,6 +114,8 @@ Varje övning finns på **två** ställen. Lägg till på båda:
 - Peek-processen måste ha `--window-use-saved-state=false` och egna min-mått. Annars tar den huvudfönstrets sparade storlek.
 - Stänger man fönstret göms det bara, och appen ligger kvar i systemfältet. Menyn visar status ("Next break at 14:35") och Open / Start a break now / Pause / Quit.
 - **En instans:** startar man appen igen visas den som redan körs, och den nya avslutas (hjärtslag i Neutralino storage).
+- Backupen av inställningarna (`DF_PERSIST`) skrivs direkt med en tidsstämpel (`df_t`). Vid start vinner den nyaste kopian av localStorage och backupen, och backupen skrivs inte förrän `restore()` har kört.
+- Hörnrutan får språket via adressen (`#peek-sv`).
 - Data (storage, WebView-data) ligger i användarens app-datamapp (`dataLocation`/`storageLocation: "system"`), aldrig bredvid exe-filen. Loggning är avstängd.
 - "Start with Windows" väljs på välkomstskärmen och i inställningarna. Det skrivs till `HKCU\…\Run` med `--hidden` och kräver inga adminrättigheter. Avinstallationen tar bort det.
 - `nativeAllowList` är så snäv som möjligt. Lägg bara till de API:er som faktiskt används.

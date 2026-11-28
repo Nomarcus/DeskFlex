@@ -42,6 +42,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .tabs button{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:10px 18px 9px;background:var(--tab);color:var(--ink);
   border:1.5px solid var(--ink);border-bottom:0;border-radius:9px 9px 0 0;margin-bottom:-1.5px}
 .tabs button.on{background:var(--card);padding-bottom:10.5px}
+.lang{align-self:center;display:inline-flex;border:1.5px solid var(--deskink);margin-right:12px}
+.lang button{font:600 10px var(--mono);letter-spacing:.1em;padding:3px 7px;color:var(--deskink)}
+.lang button.on{background:var(--deskink);color:var(--desk)}
+@media (max-width:860px){.lang{margin-right:6px}.lang button{padding:3px 5px}}
 .getapp{align-self:center;margin-right:14px;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--deskink);text-decoration:none;border-bottom:1.5px solid var(--hi);padding-bottom:2px}
 .getapp:hover{color:var(--hi)}
 @media (max-width:860px){.getapp{display:none}}
@@ -92,6 +96,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .tc div.now small{background:var(--ink);color:var(--card)}
 .tc svg{display:block;width:100%;height:46px}
 .tally{font:400 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 16px}
+.tally i{font-style:normal}
 .tally b{font:900 22px var(--cond);font-stretch:62%;letter-spacing:0;margin-right:3px}
 
 /* settings form */
@@ -244,6 +249,9 @@ button:focus-visible,select:focus-visible{outline:2.5px solid var(--hi);outline-
 .kbd{font:400 11px var(--mono);letter-spacing:.08em;color:var(--mute);margin-top:12px;text-transform:uppercase}
 @media (max-width:820px),(orientation:portrait){.wel{grid-template-columns:1fr;gap:14px}.wel .figw{max-height:30vh;aspect-ratio:auto;height:30vh}.kbd{display:none}}
 .arw{animation:arw 1.4s ease-in-out infinite}
+.cue{display:flex;gap:10px;align-items:center;border:1.5px solid var(--ink);border-left:7px solid var(--hi);background:var(--fill);padding:8px 12px;margin:0 0 14px;font:600 12px/1.4 var(--mono);letter-spacing:.03em}
+.cue svg{width:22px;height:22px;flex:none}
+.figw canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;cursor:grab;touch-action:none}
 
 /* peek window (desktop): 400×140, borderless, bottom-right corner */
 html.peekmode,html.peekmode body{height:100%;overflow:hidden;background:var(--card)}
@@ -269,12 +277,13 @@ html.pk-out .pk{opacity:0}
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" fill="#ff5a1f" stroke="#191c22" stroke-width="3"/><rect x="7" y="7" width="50" height="50" fill="none" stroke="#191c22" stroke-width="1.5"/><circle cx="32" cy="17.5" r="5" fill="#191c22"/><path d="M32 25v14M32 27l-9-9M32 27l9-9M32 39l-6 11M32 39l6 11" stroke="#191c22" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>
-      <div><div class="word">DESKFLEX</div><span class="dymo">Movement breaks</span></div>
+      <div><div class="word">DESKFLEX</div><span class="dymo" data-t="dymo">Movement breaks</span></div>
     </div>
     <nav class="tabs">
-      <a class="getapp" id="getApp" href="https://github.com/Nomarcus/DeskFlex/releases/latest/download/DeskFlex-Setup.exe">Get the Windows app ↓</a>
-      <button data-tab="home" class="on">Timer</button>
-      <button data-tab="lib">Exercises</button>
+      <a class="getapp" id="getApp" href="https://github.com/Nomarcus/DeskFlex/releases/latest/download/DeskFlex-Setup.exe" data-t="getApp">Get the Windows app ↓</a>
+      <span class="lang" id="langSw" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="sv">SV</button></span>
+      <button data-tab="home" class="on" data-t="tabTimer">Timer</button>
+      <button data-tab="lib" data-t="tabEx">Exercises</button>
     </nav>
   </header>
 
@@ -285,24 +294,24 @@ html.pk-out .pk{opacity:0}
       <div class="status" id="status"></div>
     </div>
     <div class="s-btns">
-      <button class="btn go big" id="nowBtn">▶ Start break</button>
+      <button class="btn go big" id="nowBtn" data-t="startBreak">▶ Start break</button>
       <button class="btn big2" id="toggleBtn">Pause</button>
     </div>
     <svg class="s-ruler" id="ruler" viewBox="0 0 600 62" preserveAspectRatio="none"></svg>
 
     <div class="s-left home-only">
-      <div class="lbl"><span>Today</span><span id="tcDate"></span></div>
+      <div class="lbl"><span data-t="today">Today</span><span id="tcDate"></span></div>
       <div class="tc" id="tc"></div>
-      <div class="tally"><span><b id="stDone">0</b>breaks</span><span><b id="stMin">0</b>min</span><span><b id="stStreak">0</b>day streak</span></div>
+      <div class="tally"><span><b id="stDone">0</b><i data-t="breaks">breaks</i></span><span><b id="stMin">0</b><i data-t="min">min</i></span><span><b id="stStreak">0</b><i data-t="streak">day streak</i></span></div>
       <div class="fields">
-        <div class="field"><small>Remind me</small><div class="seg" id="intSeg"></div></div>
-        <div class="field"><small>Only during work hours</small><div class="whrow"><button class="rock" id="whSw"><span>ON</span><span>OFF</span></button><span class="hrs" id="whHrs"><select class="sel" id="whStart" aria-label="Work day starts"></select>–<select class="sel" id="whEnd" aria-label="Work day ends"></select><span class="mute">Mon–Fri</span></span></div></div>
-        <div class="field"><small>Sound</small><button class="rock" id="sndSw"><span>ON</span><span>OFF</span></button></div>
-        <div class="field" id="notifField"><small>Notifications</small><div><button class="btn sm" id="notifBtn">Allow</button><span class="ntxt" id="notifTxt"></span></div></div>
-        <div class="field hide" id="asField"><small>Start with Windows</small><button class="rock" id="asSw"><span>ON</span><span>OFF</span></button></div>
+        <div class="field"><small data-t="remind">Remind me</small><div class="seg" id="intSeg"></div></div>
+        <div class="field"><small data-t="workHours">Only during work hours</small><div class="whrow"><button class="rock" id="whSw"><span data-t="on">ON</span><span data-t="off">OFF</span></button><span class="hrs" id="whHrs"><select class="sel" id="whStart" aria-label="Work day starts"></select>–<select class="sel" id="whEnd" aria-label="Work day ends"></select><span class="mute" data-t="monFri">Mon–Fri</span></span></div></div>
+        <div class="field"><small data-t="sound">Sound</small><button class="rock" id="sndSw"><span data-t="on">ON</span><span data-t="off">OFF</span></button></div>
+        <div class="field" id="notifField"><small data-t="notifs">Notifications</small><div><button class="btn sm" id="notifBtn" data-t="allow">Allow</button><span class="ntxt" id="notifTxt"></span></div></div>
+        <div class="field hide" id="asField"><small data-t="autostart">Start with Windows</small><button class="rock" id="asSw"><span data-t="on">ON</span><span data-t="off">OFF</span></button></div>
       </div>
     </div>
-    <div class="turn s-turn home-only" id="turn"><div class="bubble" id="bubble"><b>Hi, I'm Flex.</b> <span id="bubTxt"></span></div><svg id="turn2d" style="width:100%;height:100%;display:block"></svg></div>
+    <div class="turn s-turn home-only" id="turn"><div class="bubble" id="bubble"><b data-t="hi">Hi, I'm Flex.</b> <span id="bubTxt"></span></div><svg id="turn2d" style="width:100%;height:100%;display:block"></svg></div>
 
     <section id="lib" class="s-lib hide">
       <div class="seg" id="filters"></div>
@@ -317,8 +326,86 @@ html.pk-out .pk{opacity:0}
 <script>
 (()=>{
 const store={get(k,d){try{const v=localStorage.getItem('df_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-             set(k,v){try{localStorage.setItem('df_'+k,JSON.stringify(v))}catch(e){}try{window.DF_PERSIST&&window.DF_PERSIST()}catch(e){}}};
+             set(k,v){try{localStorage.setItem('df_'+k,JSON.stringify(v));localStorage.setItem('df_t',String(Date.now()))}catch(e){}try{window.DF_PERSIST&&window.DF_PERSIST()}catch(e){}}};
 const $=s=>document.querySelector(s);
+
+/* =========================================================
+   LANGUAGE — every text in the app exists in English and Swedish.
+   Add new texts to BOTH L.en and L.sv. {name} = placeholder.
+   Exercises carry their Swedish text in their own `sv` field.
+   ========================================================= */
+const L={
+ en:{dymo:'Movement breaks',getApp:'Get the Windows app ↓',tabTimer:'Timer',tabEx:'Exercises',startBreak:'▶ Start break',today:'Today',breaks:'breaks',min:'min',
+  streak:'day streak',remind:'Remind me',workHours:'Only during work hours',monFri:'Mon–Fri',sound:'Sound',notifs:'Notifications',allow:'Allow',autostart:'Start with Windows',
+  hi:"Hi, I'm Flex.",on:'ON',off:'OFF',language:'Language',pause:'Pause',resume:'Resume',status:'Status',nextIn:'Next break in',
+  PAUSED:'PAUSED',held:'Reminders are on hold',bubPaused:'Reminders are paused. Press Resume when you want me back.',
+  OFFDUTY:'OFF DUTY',back:'Back {w}',bubOff:"It's outside your work hours. See you {w}.",
+  BREAKTIME:'BREAK TIME',peekSt:'Flex is waiting in the corner of your screen',bubPeek:"Time to move! I'm waiting in the corner of your screen.",
+  INCALL:'IN A CALL',callSt:'Waiting for your call to end',bubCall:"Looks like you're in a call. I'll wait until it's over.",
+  stPerDay:'<b>{n}× a day</b> · {times}',stEvery:'Every <b>{m} min</b>',bubNext:"I'll tell you when it's time to move. Next break {w}.",
+  at:'at {t}',todayAt:'today at {t}',tomorrowAt:'tomorrow at {t}',dayAt:'{d} at {t}',days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+  sPaused:'Reminders paused',sBreak:'Break time',sCall:'Waiting for your call to end',sOff:'Off duty · back {w}',sNext:'Next break {w}',
+  planDay:'{n}× a day · {times}',planEvery:'Every {m} min',and:' and ',
+  sitDay:'Time to get up<br>and move.',sitMin:'You have been seated<br>for {m} minutes.',
+  nTitle:'Flex: time to move!',nBodyDay:'Time for your break. Stand up and stretch.',nBody:'You have been seated for {m} minutes. Time to stand up and stretch.',
+  nOn:'On',nBlocked:'Blocked',nInApp:'In-app',standUp:'■ STAND UP ■',
+  perDay:'{n}×/day',tPerDay:'{n} breaks a day at fixed times',tEvery:'A break every {m} minutes',
+  asOn:'Starts with Windows',asOff:'Autostart off',snoozed:'Snoozed {m} min',nextT:'Next break {w}',
+  area:{All:'All',Neck:'Neck',Shoulders:'Shoulders',Back:'Back',Arms:'Arms',Legs:'Legs',Eyes:'Eyes',Breath:'Breath'},seated:'seated',standing:'standing',sec:'{s} SEC',
+  fs:'Full screen',fsExit:'Exit full screen',strip:['Save your work','Stand up','Stretch'],
+  attention:'■ Attention',flexSays:'Flex says',pText:"Time to stand up and stretch. It takes {s} seconds. You can hold your coffee, just don't spill it.",
+  onCard:'On the card today: {list}',begin:'Begin · {s} sec',snz5:'Snooze 5 min',skip:'Skip this one',pKbd:'Enter = begin · Esc = snooze',
+  instr:'Instruction {i} / {n}',drag:'Drag to rotate',figCap:'Fig. {no} · Flex · <span style="color:var(--hi)">■</span> = working',secLeft:'seconds<br>remaining',
+  next:'Next',finish:'Finish',stop:'Stop',eKbd:'Enter = {a} · Space = pause · Esc = stop',kNext:'next',kFinish:'finish',
+  cue:'Keep your sound on. A beep tells you when to look back.',
+  passed:'Inspection passed',DONE:'DONE',logged:'Break Nº {n} logged.',quick:'That was quick.',stamped:"Flex stamped it on today's time card.",
+  tooShort:"Breaks shorter than 10 seconds don't go on the time card.",nextDot:'Next break {w}.',backWork:'Back to work',oneMore:'One more',
+  welcome:'Welcome to DeskFlex',wText:"Sitting still all day is hard on your body. I'll remind you to get up and do three short exercises. It takes about 90 seconds.",
+  wSteps:['I count down to your next break.',"When it's time, I pop up and show you what to do.","Follow along. Every break goes on today's time card."],
+  gotIt:'Got it · start',tryNow:'Try a break now',wantPc:'Want it on your PC?',dlWin:'Download DeskFlex for Windows',
+  pkAria:'Time for a break',pkSkip:'Skip this break',pkTitle:'Time for a short break.',pkText:'Stand up and stretch. About 90 seconds.',open:'Open',snz10:'Snooze 10 min',
+  trOpen:'Open DeskFlex',trBreak:'Start a break now',trPause:'Pause reminders',trResume:'Resume reminders',trQuit:'Quit DeskFlex',
+  stillTitle:'DeskFlex is still running',stillBody:'Flex is in the system tray and will tell you when it is time to move.'},
+ sv:{dymo:'Rörelsepauser',getApp:'Hämta Windows-appen ↓',tabTimer:'Timer',tabEx:'Övningar',startBreak:'▶ Starta paus',today:'I dag',breaks:'pauser',min:'min',
+  streak:'dagar i rad',remind:'Påminn mig',workHours:'Bara under arbetstid',monFri:'Mån–fre',sound:'Ljud',notifs:'Aviseringar',allow:'Tillåt',autostart:'Starta med Windows',
+  hi:'Hej, jag är Flex.',on:'PÅ',off:'AV',language:'Språk',pause:'Pausa',resume:'Fortsätt',status:'Status',nextIn:'Nästa paus om',
+  PAUSED:'PAUSAD',held:'Påminnelserna är pausade',bubPaused:'Påminnelserna är pausade. Tryck på Fortsätt när du vill ha mig tillbaka.',
+  OFFDUTY:'LEDIG',back:'Tillbaka {w}',bubOff:'Det är utanför din arbetstid. Vi ses {w}.',
+  BREAKTIME:'PAUSDAGS',peekSt:'Flex väntar i hörnet av skärmen',bubPeek:'Dags att röra på dig! Jag väntar i hörnet av skärmen.',
+  INCALL:'I SAMTAL',callSt:'Väntar tills samtalet är slut',bubCall:'Du verkar sitta i ett samtal. Jag väntar tills det är klart.',
+  stPerDay:'<b>{n}× per dag</b> · {times}',stEvery:'Var <b>{m}:e minut</b>',bubNext:'Jag säger till när det är dags att röra på dig. Nästa paus {w}.',
+  at:'kl. {t}',todayAt:'i dag kl. {t}',tomorrowAt:'i morgon kl. {t}',dayAt:'{d} kl. {t}',days:['sön','mån','tis','ons','tors','fre','lör'],
+  sPaused:'Påminnelser pausade',sBreak:'Pausdags',sCall:'Väntar tills samtalet är slut',sOff:'Ledig · tillbaka {w}',sNext:'Nästa paus {w}',
+  planDay:'{n}× per dag · {times}',planEvery:'Var {m}:e minut',and:' och ',
+  sitDay:'Dags att resa sig<br>och röra på sig.',sitMin:'Du har suttit still<br>i {m} minuter.',
+  nTitle:'Flex: dags att röra på dig!',nBodyDay:'Dags för din paus. Res dig och sträck på dig.',nBody:'Du har suttit i {m} minuter. Dags att resa sig och sträcka på sig.',
+  nOn:'På',nBlocked:'Blockerade',nInApp:'I appen',standUp:'■ RES DIG ■',
+  perDay:'{n}×/dag',tPerDay:'{n} pauser om dagen på fasta tider',tEvery:'En paus var {m}:e minut',
+  asOn:'Startar med Windows',asOff:'Autostart av',snoozed:'Uppskjutet {m} min',nextT:'Nästa paus {w}',
+  area:{All:'Alla',Neck:'Nacke',Shoulders:'Axlar',Back:'Rygg',Arms:'Armar',Legs:'Ben',Eyes:'Ögon',Breath:'Andning'},seated:'sittande',standing:'stående',sec:'{s} SEK',
+  fs:'Helskärm',fsExit:'Avsluta helskärm',strip:['Spara ditt arbete','Res dig','Stretcha'],
+  attention:'■ Observera',flexSays:'Flex säger',pText:'Dags att resa sig och sträcka på sig. Det tar {s} sekunder. Du får hålla i kaffet, men spill inte.',
+  onCard:'På kortet i dag: {list}',begin:'Börja · {s} sek',snz5:'Skjut upp 5 min',skip:'Hoppa över',pKbd:'Enter = börja · Esc = skjut upp',
+  instr:'Instruktion {i} / {n}',drag:'Dra för att vrida',figCap:'Fig. {no} · Flex · <span style="color:var(--hi)">■</span> = jobbar',secLeft:'sekunder<br>kvar',
+  next:'Nästa',finish:'Klar',stop:'Stopp',eKbd:'Enter = {a} · Mellanslag = paus · Esc = stopp',kNext:'nästa',kFinish:'klar',
+  cue:'Ha ljudet på. Ett pip säger till när du ska titta tillbaka.',
+  passed:'Godkänd',DONE:'KLART',logged:'Paus nr {n} loggad.',quick:'Det gick fort.',stamped:'Flex stämplade den på dagens tidkort.',
+  tooShort:'Pauser kortare än 10 sekunder hamnar inte på tidkortet.',nextDot:'Nästa paus {w}.',backWork:'Tillbaka till jobbet',oneMore:'En till',
+  welcome:'Välkommen till DeskFlex',wText:'Att sitta still hela dagen är tufft för kroppen. Jag påminner dig om att resa dig och göra tre korta övningar. Det tar ungefär 90 sekunder.',
+  wSteps:['Jag räknar ner till nästa paus.','När det är dags dyker jag upp och visar vad du ska göra.','Gör som jag. Varje paus hamnar på dagens tidkort.'],
+  gotIt:'Uppfattat · starta',tryNow:'Testa en paus nu',wantPc:'Vill du ha den på datorn?',dlWin:'Ladda ner DeskFlex för Windows',
+  pkAria:'Dags för en paus',pkSkip:'Hoppa över pausen',pkTitle:'Dags för en kort paus.',pkText:'Res dig och sträck på dig. Ungefär 90 sekunder.',open:'Öppna',snz10:'Skjut upp 10 min',
+  trOpen:'Öppna DeskFlex',trBreak:'Starta en paus nu',trPause:'Pausa påminnelser',trResume:'Återuppta påminnelser',trQuit:'Avsluta DeskFlex',
+  stillTitle:'DeskFlex körs fortfarande',stillBody:'Flex finns i systemfältet och säger till när det är dags att röra på sig.'}
+};
+// 'auto' follows the computer: Swedish if the system language is Swedish, otherwise English.
+const LANG=(()=>{const h=(location.hash.match(/^#peek-(en|sv)$/)||[])[1];if(h)return h;   // the peek window gets its language from the main window
+  const l=(store.get('settings',{})||{}).lang;return l==='sv'||l==='en'?l:/^sv\b/i.test(navigator.language||'')?'sv':'en'})();
+function t(k,v){let x=L[LANG][k];if(x==null)x=L.en[k];if(x==null)return k;
+  return typeof x==='string'&&v?x.replace(/\{(\w+)\}/g,(m,n)=>v[n]!=null?v[n]:m):x}
+const exName=e=>LANG==='sv'&&e.sv?e.sv[0]:e.name, exSteps=e=>LANG==='sv'&&e.sv?e.sv[1]:e.steps;
+document.documentElement.lang=LANG;
+document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=t(el.dataset.t)});
 const D=Math.PI/180, NS='http://www.w3.org/2000/svg';
 const rot=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a)];
 const add=(p,v,s=1)=>[p[0]+v[0]*s,p[1]+v[1]*s];
@@ -332,7 +419,7 @@ const C=(e,p)=>{e.setAttribute('cx',f(p[0]));e.setAttribute('cy',f(p[1]))};
    FIGURES — instruction-card style. Outlined, flat, one
    signal colour marks the body part that is working.
    ========================================================= */
-const FRONT={tilt:0,turn:0,nod:0,sh:0,lean:0,la:8,lb:0,ra:8,rb:0,ll:4,lk:0,rl:4,rk:0,lt:1,rt:1,ls:1,rs:1,rise:0,ex:0,ey:0};
+const FRONT={shut:0,tilt:0,turn:0,nod:0,sh:0,lean:0,la:8,lb:0,ra:8,rb:0,ll:4,lk:0,rl:4,rk:0,lt:1,rt:1,ls:1,rs:1,rise:0,ex:0,ey:0};
 const SEATED={la:22,lb:-38,ra:22,rb:-38,ll:16,rl:16,lt:.3,rt:.3};
 const SIDE={nod:0,tuck:0,lean:0,a:22,b:62,w:0,kx:3,th:0,ft:0};
 
@@ -422,6 +509,8 @@ function makeFig(svg,ex){
       ?{sd,w:el('ellipse',{rx:3.5,ry:4.1,fill:'#fff',stroke:'var(--ink)','stroke-width':f(fk*.9)},head),i:el('circle',{r:2.3,fill:'var(--hi)'},head),
         p:el('circle',{r:1.25,fill:'var(--ink)'},head),gl:el('circle',{r:.6,fill:'#fff'},head)}
       :{sd,w:null,i:null,p:el('ellipse',{rx:1.95,ry:2.7,fill:'var(--ink)'},head),gl:el('circle',{r:.72,fill:'#fff'},head)});
+    // closed eyes (shut > .5): a soft curve, orange when the eyes are the working part
+    eyes.forEach(e=>{e.lid=el('path',{...O(fk*1.7),stroke:eyeHi?'var(--hi)':'var(--ink)',opacity:0},head)});
     const nose=el('path',{...O(fk*1.3)},head), mouth=el('path',{fill:'var(--ink)',stroke:'var(--ink)','stroke-width':f(fk*1.1),'stroke-linejoin':'round'},head);
     const arms=[0,1].map(()=>({o:el('polyline',O(9+2*T),body),u:el('line',F(col('shoulders',paper),9),body),
       fo:el('line',F(col('arms',paper),9),body),h:el('circle',{r:5.8,fill:col('arms',paper),stroke:'var(--ink)','stroke-width':f(T)},body)}));
@@ -441,7 +530,10 @@ function makeFig(svg,ex){
       const t=p.turn,n=p.nod;
       ears.forEach(({sd,e})=>{e.setAttribute('cx',f(sd*14.3-t*3));e.setAttribute('cy',2);e.setAttribute('opacity',f(Math.max(0,Math.min(1,1-sd*t*1.7))))});
       hair.setAttribute('transform',`translate(${f(t*2.2)} ${f(n*.6)})`);
-      eyes.forEach(({sd,w,i,p:pu,gl},k)=>{const x=sd*5.2+t*6,y=1+n*3;
+      const shut=p.shut>.5;
+      eyes.forEach(({sd,w,i,p:pu,gl,lid},k)=>{const x=sd*5.2+t*6,y=1+n*3;
+        [w,i,pu,gl].forEach(q=>q&&q.setAttribute('opacity',shut?0:1));lid.setAttribute('opacity',shut?1:0);
+        lid.setAttribute('d',`M${f(x-2.7)} ${f(y)}Q${f(x)} ${f(y+2.4)} ${f(x+2.7)} ${f(y)}`);
         if(w){C(w,[x,y]);const px=x+p.ex*1.4+t*.9,py=y+p.ey*1.7+n*.7;C(i,[px,py]);C(pu,[px,py]);C(gl,[px-.7,py-.9])}
         else{const px=x+p.ex*1.1+t*.6,py=y+p.ey*1.3+n*.5;C(pu,[px,py]);C(gl,[px-.6,py-1])}
         const by=y-(w?6.4:5.4);brows[k].setAttribute('d',`M${f(x-2.7)} ${f(by+.5+n*.4)}Q${f(x)} ${f(by-1.2)} ${f(x+2.7)} ${f(by+.3-n*.2)}`)});
@@ -503,102 +595,150 @@ function makeFig(svg,ex){
 const EX=[
  {id:'neck-tilt',name:'Neck side tilt',area:'Neck',seated:1,frame:'head',hi:['neck'],secs:30,seg:1.6,
   keys:[{},{tilt:-26},{tilt:-26},{},{tilt:26},{tilt:26}],arrows:[{t:'arc',c:[100,74],r:48,a:[-140,-40],both:1}],
-  steps:['Sit tall. Let your shoulders drop.','Slowly tip one ear toward your shoulder. Keep your face looking forward.','Hold for 5 seconds, then switch sides.']},
+  steps:['Sit tall. Let your shoulders drop.','Slowly tip one ear toward your shoulder. Keep your face looking forward.','Hold for 5 seconds, then switch sides.'],
+  sv:['Nacke, sidböj',['Sitt rakt. Låt axlarna sjunka.','Luta långsamt örat mot axeln. Ansiktet tittar framåt.','Håll 5 sekunder och byt sida.']]},
  {id:'neck-turn',name:'Look over your shoulder',area:'Neck',seated:1,frame:'head',hi:['neck'],secs:30,seg:1.4,
   keys:[{},{turn:-1},{turn:-1},{},{turn:1},{turn:1}],arrows:[{t:'ell',c:[100,16],rx:27,ry:6,a:[165,15],both:1}],
-  steps:['Keep your chin level, as if on a shelf.','Turn your head slowly to look left.','Hold 3 seconds, come back, then turn right.']},
+  steps:['Keep your chin level, as if on a shelf.','Turn your head slowly to look left.','Hold 3 seconds, come back, then turn right.'],
+  sv:['Titta över axeln',['Håll hakan rak, som på en hylla.','Vrid huvudet långsamt och titta åt vänster.','Håll 3 sekunder, kom tillbaka och vrid åt höger.']]},
  {id:'nod',name:'Slow nods',area:'Neck',view:'side',frame:'head',hi:['neck'],secs:30,seg:1.5,
   keys:[{},{nod:28},{nod:28},{},{nod:-18}],arrows:[{t:'arc',c:[95,79],r:42,a:[-50,24],both:1}],
-  steps:['Lower your chin toward your chest.','Feel the stretch along the back of your neck.','Lift your gaze slowly up to the ceiling. No jerky moves.']},
+  steps:['Lower your chin toward your chest.','Feel the stretch along the back of your neck.','Lift your gaze slowly up to the ceiling. No jerky moves.'],
+  sv:['Långsamma nickar',['Sänk hakan mot bröstet.','Känn stretchen längs nackens baksida.','Lyft blicken långsamt mot taket. Inga ryck.']]},
  {id:'chin-tuck',name:'Chin tuck',area:'Neck',view:'side',frame:'head',hi:['neck'],secs:30,seg:1.2,
   keys:[{},{tuck:6},{tuck:6},{}],arrows:[{t:'line',p:[146,68,127,68]}],
-  steps:['Sit tall and look straight ahead.','Slide your chin straight back, as if making a double chin.','Hold 3 seconds. Repeat 10 times. This is the cure for "screen neck".']},
+  steps:['Sit tall and look straight ahead.','Slide your chin straight back, as if making a double chin.','Hold 3 seconds. Repeat 10 times. This is the cure for "screen neck".'],
+  sv:['Indragen haka',['Sitt rakt och titta framåt.','Dra hakan rakt bakåt, som en dubbelhaka.','Håll 3 sekunder. Gör 10 gånger. Det här hjälper mot "skärmnacke".']]},
  {id:'shrugs',name:'Shoulder shrugs',area:'Shoulders',seated:1,frame:'upper',hi:['shoulders'],secs:30,seg:.8,
   keys:[{},{sh:9},{sh:9},{}],arrows:[{t:'line',p:[70,70,70,50],both:1},{t:'line',p:[130,70,130,50],both:1}],
-  steps:['Lift both shoulders up toward your ears.','Squeeze for 2 seconds.','Let them drop. Repeat 10 times.']},
+  steps:['Lift both shoulders up toward your ears.','Squeeze for 2 seconds.','Let them drop. Repeat 10 times.'],
+  sv:['Axelryckningar',['Dra upp båda axlarna mot öronen.','Spänn i 2 sekunder.','Släpp ner dem. Gör 10 gånger.']]},
  {id:'rolls',name:'Shoulder rolls',area:'Shoulders',seated:1,frame:'upper',hi:['shoulders'],secs:30,seg:.6,
   keys:[{sh:0},{sh:7,la:28,ra:28},{sh:4,la:16,ra:16},{sh:-3,la:20,ra:20}],arrows:[{t:'arc',c:[76,64],r:9,a:[-40,250]},{t:'arc',c:[124,64],r:9,a:[220,-70]}],
-  steps:['Roll your shoulders up, back and down.','Make slow, big circles.','10 backward, then 5 forward.']},
+  steps:['Roll your shoulders up, back and down.','Make slow, big circles.','10 backward, then 5 forward.'],
+  sv:['Axelrullningar',['Rulla axlarna uppåt, bakåt och ner.','Gör långsamma, stora cirklar.','10 bakåt, sedan 5 framåt.']]},
  {id:'chest',name:'Chest opener',area:'Shoulders',seated:1,frame:'upper',hi:['shoulders'],secs:30,seg:1.4,
   keys:[{},{la:138,lb:112,ra:138,rb:112},{la:122,lb:112,ra:122,rb:112,sh:-2},{la:122,lb:112,ra:122,rb:112,sh:-2}],
   arrows:[{t:'line',p:[60,58,42,58]},{t:'line',p:[140,58,158,58]}],
-  steps:['Put your hands behind your head.','Open your elbows wide and squeeze your shoulder blades together.','Hold 5 seconds, relax, repeat.']},
+  steps:['Put your hands behind your head.','Open your elbows wide and squeeze your shoulder blades together.','Hold 5 seconds, relax, repeat.'],
+  sv:['Öppna bröstet',['Lägg händerna bakom huvudet.','För armbågarna brett isär och kläm ihop skulderbladen.','Håll 5 sekunder, slappna av och upprepa.']]},
  {id:'reach',name:'Reach for the sky',area:'Back',frame:'full',hi:['torso'],secs:30,seg:1.3,
   keys:[{},{la:176,ra:176,rise:5},{la:176,ra:176,rise:5}],arrows:[{t:'line',p:[66,50,66,20]},{t:'line',p:[134,50,134,20]}],
-  steps:['Stand up tall.','Reach both arms straight up as high as you can.','Breathe in, hold, then breathe out and lower.']},
+  steps:['Stand up tall.','Reach both arms straight up as high as you can.','Breathe in, hold, then breathe out and lower.'],
+  sv:['Sträck mot taket',['Ställ dig rak.','Sträck båda armarna rakt upp så högt du kan.','Andas in, håll, andas sedan ut och sänk armarna.']]},
  {id:'side-bend',name:'Side bend',area:'Back',frame:'full',hi:['torso'],secs:30,seg:1.5,
   keys:[{la:172,ra:172},{la:176,ra:150,rb:20,lean:-17},{la:176,ra:150,rb:20,lean:-17},{la:172,ra:172},{ra:176,la:150,lb:20,lean:17},{ra:176,la:150,lb:20,lean:17}],
   arrows:[{t:'arc',c:[100,118],r:110,a:[-114,-66],both:1}],
-  steps:['Arms up overhead.','Lean slowly to one side. Feel the stretch along your waist.','Hold 5 seconds, then switch sides.']},
+  steps:['Arms up overhead.','Lean slowly to one side. Feel the stretch along your waist.','Hold 5 seconds, then switch sides.'],
+  sv:['Sidböj',['Armarna upp över huvudet.','Luta dig långsamt åt ena sidan. Känn stretchen längs midjan.','Håll 5 sekunder och byt sida.']]},
  {id:'twist',name:'Seated twist',area:'Back',seated:1,frame:'upper',hi:['torso'],secs:30,seg:1.6,
   keys:[{},{turn:-1,ra:24,rb:-66,la:36,lb:10},{turn:-1,ra:24,rb:-66,la:36,lb:10},{},{turn:1,la:24,lb:-66,ra:36,rb:10},{turn:1,la:24,lb:-66,ra:36,rb:10}],
   arrows:[{t:'ell',c:[100,18],rx:32,ry:6,a:[165,15],both:1}],
-  steps:['Sit tall with both feet flat on the floor.','Turn your upper body to one side. Put your hand on the opposite knee.','Hold 10 seconds, then switch sides.']},
+  steps:['Sit tall with both feet flat on the floor.','Turn your upper body to one side. Put your hand on the opposite knee.','Hold 10 seconds, then switch sides.'],
+  sv:['Sittande vridning',['Sitt rakt med båda fötterna i golvet.','Vrid överkroppen åt ena sidan. Lägg handen på motsatt knä.','Håll 10 sekunder och byt sida.']]},
  {id:'arm-circles',name:'Arm circles',area:'Arms',frame:'upper',hi:['shoulders','arms'],secs:30,seg:.35,
   keys:[{la:88,ra:88},{la:100,ra:100,sh:3},{la:90,ra:90},{la:78,ra:78,sh:-2}],arrows:[{t:'arc',c:[42,75],r:11,a:[-80,210]},{t:'arc',c:[158,75],r:11,a:[260,-30]}],
-  steps:['Stretch your arms straight out to the sides.','Make small circles that slowly get bigger.','15 forward, 15 backward.']},
+  steps:['Stretch your arms straight out to the sides.','Make small circles that slowly get bigger.','15 forward, 15 backward.'],
+  sv:['Armcirklar',['Sträck ut armarna rakt åt sidorna.','Gör små cirklar som långsamt blir större.','15 framåt, 15 bakåt.']]},
  {id:'wrists',name:'Wrist stretch',area:'Arms',view:'side',frame:'upper',hi:['arms'],secs:30,seg:1.3,
   keys:[{a:88,b:0,w:0},{a:88,b:0,w:72},{a:88,b:0,w:72},{a:88,b:0,w:0},{a:88,b:0,w:-62},{a:88,b:0,w:-62}],
   arrows:[{t:'arc',c:[138,87],r:15,a:[-78,62],both:1}],
-  steps:['Hold one arm straight out in front, palm down.','With the other hand, gently pull your fingers back, then down.','Hold 10 seconds each way, both hands. Good after a lot of mouse work.']},
+  steps:['Hold one arm straight out in front, palm down.','With the other hand, gently pull your fingers back, then down.','Hold 10 seconds each way, both hands. Good after a lot of mouse work.'],
+  sv:['Handledsstretch',['Håll ena armen rakt fram med handflatan nedåt.','Dra försiktigt fingrarna bakåt med andra handen, sedan nedåt.','Håll 10 sekunder åt varje håll, båda händerna. Bra efter mycket musarbete.']]},
  {id:'calf',name:'Calf raises',area:'Legs',frame:'full',hi:['legs'],secs:30,seg:.8,
   keys:[{},{rise:10},{rise:10},{}],arrows:[{t:'line',p:[72,196,72,174],both:1},{t:'line',p:[128,196,128,174],both:1}],
-  steps:['Stand behind your chair and hold it for balance.','Rise up onto your toes.','Lower slowly. 15 times. Good for your circulation.']},
+  steps:['Stand behind your chair and hold it for balance.','Rise up onto your toes.','Lower slowly. 15 times. Good for your circulation.'],
+  sv:['Tåhävningar',['Ställ dig bakom stolen och håll i den.','Res dig upp på tå.','Sänk långsamt. 15 gånger. Bra för cirkulationen.']]},
  {id:'squat',name:'Sit-to-stand',area:'Legs',frame:'full',hi:['legs'],secs:30,seg:1.1,
   keys:[{},{ll:36,lk:-72,rl:36,rk:-72,la:72,ra:72},{ll:36,lk:-72,rl:36,rk:-72,la:72,ra:72}],arrows:[{t:'line',p:[150,100,150,134],both:1}],
-  steps:['Stand in front of your chair.','Bend your knees and sit back until you almost touch the seat.','Stand up again. 10 times.']},
+  steps:['Stand in front of your chair.','Bend your knees and sit back until you almost touch the seat.','Stand up again. 10 times.'],
+  sv:['Sätt dig och res dig',['Ställ dig framför stolen.','Böj knäna och sätt dig nästan ner på sitsen.','Res dig igen. 10 gånger.']]},
  {id:'march',name:'March in place',area:'Legs',frame:'full',hi:['legs'],secs:30,seg:.45,
   keys:[{},{lt:.35,ra:32,la:-14},{},{rt:.35,la:32,ra:-14}],arrows:[{t:'line',p:[76,154,76,130]},{t:'line',p:[124,154,124,130]}],
-  steps:['Stand up and march on the spot.','Lift your knees high and swing your arms.','Or walk to the coffee machine. That counts too.']},
+  steps:['Stand up and march on the spot.','Lift your knees high and swing your arms.','Or walk to the coffee machine. That counts too.'],
+  sv:['Marschera på stället',['Ställ dig upp och marschera på stället.','Lyft knäna högt och sväng med armarna.','Eller gå till kaffemaskinen. Det räknas också.']]},
  {id:'leg-ext',name:'Seated leg lift',area:'Legs',view:'side',frame:'full',hi:['legs'],secs:30,seg:1.2,
   keys:[{},{kx:84},{kx:84},{}],arrows:[{t:'arc',c:[131,126],r:45,a:[84,12],both:1}],
-  steps:['Sit tall and hold the edge of the seat.','Straighten one knee until your leg is level. Point your toes up.','Hold 3 seconds, then lower. 10 times each leg.']},
+  steps:['Sit tall and hold the edge of the seat.','Straighten one knee until your leg is level. Point your toes up.','Hold 3 seconds, then lower. 10 times each leg.'],
+  sv:['Benlyft sittande',['Sitt rakt och håll i kanten av sitsen.','Sträck ena knät tills benet är vågrätt. Tårna pekar uppåt.','Håll 3 sekunder och sänk. 10 gånger per ben.']]},
  {id:'eyes',name:'20-20-20 eye break',area:'Eyes',seated:1,frame:'head',hi:['eyes'],secs:20,seg:.9,
   keys:[{ex:-1},{ey:-1},{ex:1},{ey:1}],arrows:[{t:'arc',c:[100,51],r:31,a:[-60,230]}],
-  steps:['Look away from the screen.','Focus on something about 6 m (20 ft) away for 20 seconds.','Then roll your eyes slowly in a circle and blink.']},
+  away:1,steps:['Look away from the screen.','Focus on something about 6 m (20 ft) away. A beep tells you when 20 seconds have passed.','Then roll your eyes slowly in a circle and blink.'],
+  sv:['20-20-20 ögonpaus',['Titta bort från skärmen.','Fokusera på något cirka 6 meter bort. Ett pip säger till när 20 sekunder har gått.','Rulla sedan ögonen långsamt i en cirkel och blinka.']]},
  {id:'neck-circles',name:'Neck half-circles',area:'Neck',seated:1,frame:'head',hi:['neck'],secs:30,seg:1.3,
   keys:[{tilt:-24},{nod:1},{tilt:24},{nod:1}],arrows:[{t:'arc',c:[100,51],r:33,a:[160,20],both:1}],
-  steps:['Drop your right ear toward your shoulder.','Roll your chin slowly down across your chest.','Continue up to the left ear. Go back and forth 5 times. Never roll your head backwards.']},
+  steps:['Drop your right ear toward your shoulder.','Roll your chin slowly down across your chest.','Continue up to the left ear. Go back and forth 5 times. Never roll your head backwards.'],
+  sv:['Halva nackcirklar',['Fäll höger öra mot axeln.','Rulla hakan långsamt ner över bröstet.','Fortsätt upp till vänster öra. Fram och tillbaka 5 gånger. Rulla aldrig huvudet bakåt.']]},
  {id:'blade-squeeze',name:'Shoulder blade squeeze',area:'Shoulders',view:'side',frame:'upper',hi:['shoulders'],secs:30,seg:1.2,
   keys:[{a:0,b:90},{a:-30,b:90},{a:-30,b:90},{a:0,b:90}],arrows:[{t:'line',p:[86,117,64,117]}],
-  steps:['Bend your elbows 90° with your arms by your sides.','Pull your elbows back and squeeze your shoulder blades together.','Hold 5 seconds and relax. Repeat 10 times. This fixes a rounded upper back.']},
+  steps:['Bend your elbows 90° with your arms by your sides.','Pull your elbows back and squeeze your shoulder blades together.','Hold 5 seconds and relax. Repeat 10 times. This fixes a rounded upper back.'],
+  sv:['Kläm skulderbladen',['Böj armbågarna 90° med armarna längs sidorna.','Dra armbågarna bakåt och kläm ihop skulderbladen.','Håll 5 sekunder och släpp. 10 gånger. Bra mot rund övre rygg.']]},
  {id:'cross-body',name:'Cross-body stretch',area:'Shoulders',seated:1,frame:'upper',hi:['shoulders'],secs:30,seg:1.6,
   keys:[{},{ra:-70,rb:0,la:10,lb:-120},{ra:-70,rb:0,la:10,lb:-120},{}],arrows:[{t:'line',p:[124,62,100,62]}],
-  steps:['Bring one arm straight across your chest.','Use the other hand to pull it gently toward you, just above the elbow.','Hold 15 seconds, then switch arms.']},
+  steps:['Bring one arm straight across your chest.','Use the other hand to pull it gently toward you, just above the elbow.','Hold 15 seconds, then switch arms.'],
+  sv:['Arm över bröstet',['För ena armen rakt över bröstet.','Dra den försiktigt mot dig med andra handen, strax ovanför armbågen.','Håll 15 sekunder och byt arm.']]},
  {id:'triceps',name:'Overhead triceps stretch',area:'Arms',seated:1,frame:'upper',hi:['arms','shoulders'],secs:30,seg:1.6,
   keys:[{},{la:172,lb:160},{la:172,lb:160},{}],arrows:[{t:'line',p:[66,40,66,60]}],
-  steps:['Lift one arm and bend the elbow so your hand drops behind your head.','With the other hand, gently push the elbow down.','Hold 15 seconds, then switch arms.']},
+  steps:['Lift one arm and bend the elbow so your hand drops behind your head.','With the other hand, gently push the elbow down.','Hold 15 seconds, then switch arms.'],
+  sv:['Tricepsstretch',['Lyft ena armen och böj armbågen så att handen hamnar bakom huvudet.','Tryck försiktigt ner armbågen med andra handen.','Håll 15 sekunder och byt arm.']]},
  {id:'arm-swings',name:'Arm swings',area:'Arms',frame:'upper',hi:['arms','shoulders'],secs:30,seg:.7,
   keys:[{la:80,ra:80},{la:-25,ra:-25}],arrows:[{t:'arc',c:[86,74],r:36,a:[172,66],both:1},{t:'arc',c:[114,74],r:36,a:[8,114],both:1}],
-  steps:['Stand up and swing both arms out wide.','Then swing them in so they cross in front of your chest.','Keep a loose, easy rhythm. 20 swings.']},
+  steps:['Stand up and swing both arms out wide.','Then swing them in so they cross in front of your chest.','Keep a loose, easy rhythm. 20 swings.'],
+  sv:['Armsvingar',['Ställ dig upp och sväng ut båda armarna brett.','Sväng sedan in dem så att de korsas framför bröstet.','Håll en lös, lätt rytm. 20 svingar.']]},
  {id:'prayer',name:'Prayer stretch',area:'Arms',seated:1,frame:'upper',hi:['arms'],secs:30,seg:1.6,
   keys:[{},{la:28,lb:-125,ra:28,rb:-125},{la:28,lb:-125,ra:28,rb:-125,sh:-2}],arrows:[{t:'line',p:[100,104,100,122]}],
-  steps:['Press your palms together in front of your chest.','Slowly lower your hands while keeping the palms together.','Stop when you feel a stretch in your wrists. Hold 15 seconds.']},
+  steps:['Press your palms together in front of your chest.','Slowly lower your hands while keeping the palms together.','Stop when you feel a stretch in your wrists. Hold 15 seconds.'],
+  sv:['Bönestretch',['Tryck handflatorna mot varandra framför bröstet.','Sänk händerna långsamt med handflatorna ihop.','Stanna när det stretchar i handlederna. Håll 15 sekunder.']]},
  {id:'cat-cow',name:'Seated cat-cow',area:'Back',view:'side',frame:'upper',hi:['torso'],secs:30,seg:1.5,
   keys:[{},{lean:16,nod:24},{lean:16,nod:24},{},{lean:-10,nod:-20},{lean:-10,nod:-20}],arrows:[{t:'arc',c:[95,124],r:100,a:[-118,-62],both:1}],
-  steps:['Put your hands on your knees.','Round your back and drop your chin as you breathe out.','Arch your back and lift your chest as you breathe in. Repeat 8 times.']},
+  steps:['Put your hands on your knees.','Round your back and drop your chin as you breathe out.','Arch your back and lift your chest as you breathe in. Repeat 8 times.'],
+  sv:['Katt och ko sittande',['Lägg händerna på knäna.','Runda ryggen och sänk hakan när du andas ut.','Svanka och lyft bröstet när du andas in. Upprepa 8 gånger.']]},
  {id:'fold',name:'Seated forward fold',area:'Back',view:'side',frame:'full',hi:['torso'],secs:30,seg:1.8,
   keys:[{},{lean:42,nod:20,a:0,b:0},{lean:42,nod:20,a:0,b:0}],arrows:[{t:'arc',c:[95,124],r:62,a:[-92,-42]}],
-  steps:['Sit near the front of the seat with your feet wide.','Fold forward slowly and let your arms hang toward the floor.','Breathe for 20 seconds, then roll up one vertebra at a time.']},
+  steps:['Sit near the front of the seat with your feet wide.','Fold forward slowly and let your arms hang toward the floor.','Breathe for 20 seconds, then roll up one vertebra at a time.'],
+  sv:['Framåtfällning sittande',['Sitt längst fram på stolen med fötterna isär.','Fäll dig långsamt framåt och låt armarna hänga mot golvet.','Andas i 20 sekunder och rulla upp en kota i taget.']]},
  {id:'ankle',name:'Ankle circles',area:'Legs',view:'side',frame:'full',hi:['legs'],secs:30,seg:.6,
   keys:[{kx:40,ft:28},{kx:40,ft:-28}],arrows:[{t:'arc',c:[152,151],r:15,a:[-80,230]}],
-  steps:['Lift one foot slightly off the floor.','Draw slow circles with your toes.','10 circles each way, then switch feet. Good for swollen ankles.']},
+  steps:['Lift one foot slightly off the floor.','Draw slow circles with your toes.','10 circles each way, then switch feet. Good for swollen ankles.'],
+  sv:['Fotcirklar',['Lyft ena foten en bit från golvet.','Rita långsamma cirklar med tårna.','10 cirklar åt varje håll, byt sedan fot. Bra för svullna fotleder.']]},
  {id:'knee-hug',name:'Knee hug',area:'Legs',view:'side',frame:'full',hi:['legs'],secs:30,seg:1.6,
   keys:[{},{th:48,kx:-25,a:55,b:50},{th:48,kx:-25,a:55,b:50}],arrows:[{t:'arc',c:[96,126],r:52,a:[-4,-52]}],
-  steps:['Sit tall and lift one knee toward your chest.','Wrap your hands around the shin and hug it in gently.','Hold 15 seconds, then switch legs.']},
+  steps:['Sit tall and lift one knee toward your chest.','Wrap your hands around the shin and hug it in gently.','Hold 15 seconds, then switch legs.'],
+  sv:['Krama knät',['Sitt rakt och lyft ena knät mot bröstet.','Lägg händerna runt smalbenet och krama in det försiktigt.','Håll 15 sekunder och byt ben.']]},
  {id:'side-leg',name:'Side leg raise',area:'Legs',frame:'full',hi:['legs'],secs:30,seg:1,
   keys:[{ra:30},{ll:32,ra:30},{ll:32,ra:30},{ra:30}],arrows:[{t:'arc',c:[93,121],r:76,a:[94,124]}],
-  steps:['Stand beside your chair and hold it with one hand.','Lift the outside leg straight out to the side.','Lower slowly. 10 times each leg.']},
+  steps:['Stand beside your chair and hold it with one hand.','Lift the outside leg straight out to the side.','Lower slowly. 10 times each leg.'],
+  sv:['Benlyft åt sidan',['Ställ dig bredvid stolen och håll i den med ena handen.','Lyft det yttre benet rakt ut åt sidan.','Sänk långsamt. 10 gånger per ben.']]},
  {id:'quad',name:'Standing quad stretch',area:'Legs',frame:'full',hi:['legs'],secs:30,seg:1.6,
   keys:[{},{ls:.12,la:14},{ls:.12,la:14},{}],arrows:[{t:'line',p:[74,190,74,164]}],
-  steps:['Hold your desk or chair for balance.','Bend one knee and hold your ankle behind you.','Knees together, hips forward. Hold 15 seconds, then switch.']},
+  steps:['Hold your desk or chair for balance.','Bend one knee and hold your ankle behind you.','Knees together, hips forward. Hold 15 seconds, then switch.'],
+  sv:['Lårstretch stående',['Håll i skrivbordet eller stolen för balansen.','Böj ena knät och håll i fotleden bakom dig.','Knäna ihop och höften framåt. Håll 15 sekunder och byt.']]},
  {id:'focus',name:'Near–far focus',area:'Eyes',view:'side',frame:'upper',hi:['arms'],secs:30,seg:1.4,
   keys:[{a:88,b:0,w:80},{a:88,b:0,w:80},{a:40,b:80,w:80},{a:40,b:80,w:80}],arrows:[{t:'line',p:[130,55,158,55],both:1}],
-  steps:['Hold your thumb up at arm’s length and focus on it.','Bring it slowly closer while keeping it sharp.','Then look at something far away. Switch back and forth 10 times.']},
+  steps:['Hold your thumb up at arm’s length and focus on it.','Bring it slowly closer while keeping it sharp.','Then look at something far away. Switch back and forth 10 times.'],
+  sv:['Nära–långt fokus',['Håll upp tummen på armlängds avstånd och fokusera på den.','För den långsamt närmare och håll den skarp.','Titta sedan på något långt bort. Växla 10 gånger.']]},
+ // Eye rest away from the screen. away:1 = the user isn't looking: a beep ends the exercise.
+ {id:'eyes-closed',name:'Close your eyes',area:'Eyes',seated:1,frame:'head',hi:['eyes'],secs:30,seg:2,away:1,
+  keys:[{shut:1},{shut:1,sh:2},{shut:1}],arrows:[],
+  steps:['Lean back and let your shoulders drop.','Close your eyes and breathe slowly. Let them rest completely.','Keep them closed. A beep tells you when to open them.'],
+  sv:['Blunda och vila',['Luta dig bakåt och låt axlarna sjunka.','Blunda och andas lugnt. Låt ögonen vila helt.','Håll dem stängda. Ett pip säger till när du ska öppna dem.']]},
+ {id:'palming',name:'Palming',area:'Eyes',seated:1,frame:'upper',hi:['eyes','arms'],secs:40,seg:1.6,away:1,
+  keys:[{la:28,lb:-125,ra:28,rb:-125},{la:146,lb:110,ra:146,rb:110,shut:1},{la:146,lb:110,ra:146,rb:110,shut:1},{la:146,lb:110,ra:146,rb:110,shut:1},{la:146,lb:110,ra:146,rb:110,shut:1}],arrows:[],
+  steps:['Rub your palms together until they feel warm.','Cup them over your closed eyes. No pressure on the eyes, just darkness.','Breathe slowly and relax. A beep tells you when to look again.'],
+  sv:['Palming',['Gnugga handflatorna mot varandra tills de blir varma.','Kupa dem över de slutna ögonen. Tryck inte, bara mörker.','Andas lugnt och slappna av. Ett pip säger till när du ska titta igen.']]},
+ {id:'blink',name:'Blink and rest',area:'Eyes',seated:1,frame:'head',hi:['eyes'],secs:30,seg:.3,away:1,
+  keys:[{},{shut:1},{},{shut:1},{},{shut:1},{},{shut:1},{shut:1},{shut:1},{shut:1},{shut:1}],arrows:[],
+  steps:['Look away from the screen.','Blink quickly 10 times, then close your eyes softly.','Rest with your eyes closed. A beep tells you when to open them.'],
+  sv:['Blinka och vila',['Titta bort från skärmen.','Blinka snabbt 10 gånger och blunda sedan mjukt.','Vila med slutna ögon. Ett pip säger till när du ska öppna dem.']]},
+ {id:'window',name:'Look out the window',area:'Eyes',frame:'full',hi:['eyes'],secs:40,seg:2,away:1,
+  keys:[{turn:.5,ex:1},{turn:.5,ex:1,ey:-.4},{turn:.5,ex:.6}],arrows:[{t:'line',p:[124,46,184,32]}],
+  steps:['Stand up and walk to a window.','Look as far away as you can. Find three details out there.','Take your time. A beep tells you when to come back.'],
+  sv:['Titta ut genom fönstret',['Res dig och gå till ett fönster.','Titta så långt bort du kan. Hitta tre detaljer där ute.','Ta det lugnt. Ett pip säger till när du ska komma tillbaka.']]},
  {id:'breathe',name:'Box breathing',area:'Breath',seated:1,frame:'upper',hi:['torso'],secs:32,seg:4,
   keys:[{la:20,lb:-62,ra:20,rb:-62},{la:20,lb:-62,ra:20,rb:-62,sh:3.5},{la:20,lb:-62,ra:20,rb:-62,sh:3.5},{la:20,lb:-62,ra:20,rb:-62}],
   arrows:[{t:'line',p:[66,104,66,78],both:1},{t:'line',p:[134,104,134,78],both:1}],
-  steps:['Breathe in through your nose for 4 seconds.','Hold for 4. Breathe out slowly for 4. Hold for 4.','Follow the figure for two rounds. It resets a stressed brain.']},
+  steps:['Breathe in through your nose for 4 seconds.','Hold for 4. Breathe out slowly for 4. Hold for 4.','Follow the figure for two rounds. It resets a stressed brain.'],
+  sv:['Fyrkantsandning',['Andas in genom näsan i 4 sekunder.','Håll i 4. Andas ut långsamt i 4. Håll i 4.','Följ figuren i två varv. Det lugnar en stressad hjärna.']]},
 ];
 EX.forEach((e,i)=>e.no=String(i+1).padStart(2,'0'));
 const AREAS=['All','Neck','Shoulders','Back','Arms','Legs','Eyes','Breath'];
@@ -619,7 +759,7 @@ function bodyMap(area){const H='var(--hi)',I='var(--ink)',on=a=>area===a,w=a=>on
    Toon shading + ink outlines + signal-orange working part.
    The camera swoops 360° in, then sways; drag to rotate.
    ========================================================= */
-const P3={hX:0,hY:0,hZ:0,tuck:0,sX:0,sY:0,sZ:0,sh:0,shZ:0,laZ:8,laX:0,leX:8,leZ:0,lw:0,raZ:8,raX:0,reX:8,reZ:0,rw:0,
+const P3={shut:0,hX:0,hY:0,hZ:0,tuck:0,sX:0,sY:0,sZ:0,sh:0,shZ:0,laZ:8,laX:0,leX:8,leZ:0,lw:0,raZ:8,raX:0,reX:8,reZ:0,rw:0,
   ltX:0,ltZ:3,lkX:0,rtX:0,rtZ:3,rkX:0,rise:0,ex:0,ey:0,lft:0,rft:0};
 const SEAT3={ltX:90,lkX:90,rtX:90,rkX:90,ltZ:7,rtZ:7,laZ:10,laX:10,leX:60,raZ:10,raX:10,reX:60};
 const UP0={leX:0,reX:0};
@@ -660,9 +800,16 @@ const EX3={
  'side-leg':{keys:[{raZ:28},{ltZ:32,raZ:28},{ltZ:32,raZ:28},{raZ:28}],cam:{t:'body',d:3.6,az:10,el:8},arr:[{t:'arc',c:'pelvis',o:[-.09,0,0],ax:'z',r:.82,a:[266,238]}]},
  'quad':{keys:[{},{lkX:150,ltX:-6,laX:-30,laZ:12,leX:10},{lkX:150,ltX:-6,laX:-30,laZ:12,leX:10},{}],cam:{t:'body',d:3.4,az:-55,el:8},arr:[{t:'arc',c:'lKnee',ax:'x',r:.3,a:[-95,-170]}]},
  'focus':{keys:[{laX:85,leX:0,lw:80},{laX:85,leX:0,lw:80},{laX:40,leX:70,lw:80},{laX:40,leX:70,lw:80}],cam:{t:'chest',d:2,az:-62,el:10,o:[0,.12,.18]},arr:[{t:'line',c:'head',o1:[0,0,.27],o2:[0,0,.6],both:1}]},
+ 'eyes-closed':{keys:[{shut:1},{shut:1,sh:.015},{shut:1}],cam:{t:'head',d:1.45,az:12,el:6},arr:[]},
+ 'palming':{keys:[{laZ:10,laX:30,leX:120,leZ:-45,lw:30,raZ:10,raX:30,reX:120,reZ:-45,rw:30},{laX:104,laZ:3,leX:96,leZ:-26,raX:104,raZ:3,reX:96,reZ:-26,shut:1},
+   {laX:104,laZ:3,leX:96,leZ:-26,raX:104,raZ:3,reX:96,reZ:-26,shut:1},{laX:104,laZ:3,leX:96,leZ:-26,raX:104,raZ:3,reX:96,reZ:-26,shut:1},{laX:104,laZ:3,leX:96,leZ:-26,raX:104,raZ:3,reX:96,reZ:-26,shut:1}],cam:{t:'head',d:2.3,az:30,el:10,o:[0,-.14,0]},arr:[]},
+ 'blink':{keys:[{},{shut:1},{},{shut:1},{},{shut:1},{},{shut:1},{shut:1},{shut:1},{shut:1},{shut:1}],cam:{t:'head',d:1.4,az:8,el:4},arr:[]},
+ 'window':{keys:[{hY:35,ex:1},{hY:35,ex:1,ey:.4},{hY:35,ex:.6}],cam:{t:'body',d:3.6,az:24,el:8},arr:[{t:'line',c:'head',o1:[.12,0,.16],o2:[.55,.1,.42]}]},
  'breathe':{keys:[{laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12},{sh:.025,laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12},{sh:.025,laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12},{laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12}],
    cam:{t:'chest',d:2,az:16,el:10},arr:[{t:'line',c:'lSh',o1:[-.14,-.18,0],o2:[-.14,.04,0],both:1},{t:'line',c:'rSh',o1:[.14,-.18,0],o2:[.14,.04,0],both:1}]},
 };
+// Welcome screen: Flex waves while the camera swoops in
+const WAVE3={id:'wave',hi:['torso'],seg:.55,keys:[{raZ:150,reZ:-28,reX:0,laZ:10,hY:-6},{raZ:150,reZ:24,reX:0,laZ:10,hY:-6}],cam:{t:'body',d:4.1,az:16,el:9,o:[-.22,.06,0]},arr:[]};
 const HERO3={id:'hero',hi:['torso'],seg:.55,keys:[{raZ:150,reZ:-28,reX:0,laZ:10},{raZ:150,reZ:24,reX:0,laZ:10}],cam:{t:'body',d:4.9,az:0,el:10,o:[0,.42,0]},arr:[]};
 
 let THREE_READY=false;const onThree=[];
@@ -714,8 +861,8 @@ function r3(){
     // Face features sit exactly on the head sphere (radius HR), so nothing sinks in or floats.
     const HR=.12,onS=(x,y,lift=0)=>{const z=Math.sqrt(Math.max(0,HR*HR-x*x-y*y));return V(x,y,z).multiplyScalar((HR+lift)/HR)};
     const face=(m,x,y,lift)=>{m.position.copy(onS(x,y,lift));const n=onS(x,y);m.rotation.set(-Math.asin(y/HR),Math.atan2(n.x,n.z),0,'YXZ');return m};
-    const stroke=(pts,r)=>{const c=new THREE.CatmullRomCurve3(pts);head.add(new THREE.Mesh(new THREE.TubeGeometry(c,24,r,6,false),inkFlat));
-      [0,1].forEach(t=>{const e=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),inkFlat);e.position.copy(c.getPointAt(t));head.add(e)})};
+    const stroke=(pts,r,mat=inkFlat)=>{const g=new THREE.Group(),c=new THREE.CatmullRomCurve3(pts);g.add(new THREE.Mesh(new THREE.TubeGeometry(c,24,r,6,false),mat));
+      [0,1].forEach(u=>{const e=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),mat);e.position.copy(c.getPointAt(u));g.add(e)});head.add(g);return g};
     const nose=mesh(head,new THREE.SphereGeometry(.016,16,12),COL.fill,.004);nose.position.copy(onS(0,-.014,-.006));
     // open smile: filled shape between a gentle top curve and a deeper bottom curve
     {const N=12,pos=[],idx=[];for(let i=0;i<=N;i++){const u=-1+2*i/N,x=u*.032,k=1-u*u;
@@ -726,12 +873,14 @@ function r3(){
     const eyeHi=H.has('eyes');
     const eyes=[-1,1].map(s=>{const bx=s*.041,by=.014;
       stroke([-1,0,1].map(u=>onS(bx+u*.019,by+.043+.006*(1-u*u)-u*s*.002,.003)),.0052);   // eyebrow
-      if(eyeHi){const rim=face(new THREE.Mesh(new THREE.SphereGeometry(.0305,20,16),inkFlat),bx,by,-.0075);rim.scale.set(1,1.2,.45);head.add(rim);
-        const w=face(new THREE.Mesh(new THREE.SphereGeometry(.027,20,16),white),bx,by,-.0045);w.scale.set(1,1.2,.45);head.add(w)}
+      let rim=null,w=null;
+      if(eyeHi){rim=face(new THREE.Mesh(new THREE.SphereGeometry(.0305,20,16),inkFlat),bx,by,-.0075);rim.scale.set(1,1.2,.45);head.add(rim);
+        w=face(new THREE.Mesh(new THREE.SphereGeometry(.027,20,16),white),bx,by,-.0045);w.scale.set(1,1.2,.45);head.add(w)}
+      const lid=stroke([-1,-.5,0,.5,1].map(u=>onS(bx+u*.021,by-.004-.007*(1-u*u),.003)),.0048,eyeHi?new THREE.MeshBasicMaterial({color:new THREE.Color(COL.hi)}):inkFlat);lid.visible=false;
       const ir=eyeHi?new THREE.Mesh(new THREE.SphereGeometry(.016,14,10),new THREE.MeshBasicMaterial({color:new THREE.Color(COL.hi)})):null;if(ir){ir.scale.set(1,1,.4);head.add(ir)}
       const p=new THREE.Mesh(new THREE.SphereGeometry(eyeHi?.009:.016,16,12),inkFlat);p.scale.set(1,eyeHi?1:1.42,.45);head.add(p);
       const gl=new THREE.Mesh(new THREE.SphereGeometry(eyeHi?.004:.0052,8,6),white);head.add(gl);
-      return {bx,by,p,ir,gl}});
+      return {bx,by,p,ir,gl,rim,w,lid}});
     const arm=side=>{const sh=new THREE.Group();sh.position.set(side*.178,.418,0);spine.add(sh);
       const up=new THREE.Group();up.rotation.order='XYZ';sh.add(up);
       if(H.has('shoulders'))mesh(up,new THREE.SphereGeometry(.064,18,12),COL.hi,.007);
@@ -759,7 +908,8 @@ function r3(){
       headJ.rotation.set(p.hX*D,p.hY*D,p.hZ*D);headJ.position.z=-p.tuck;
       Lg[0].th.rotation.set(-p.ltX*D,0,-p.ltZ*D);Lg[1].th.rotation.set(-p.rtX*D,0,p.rtZ*D);
       Lg[0].kn.rotation.x=p.lkX*D;Lg[1].kn.rotation.x=p.rkX*D;Lg[0].an.rotation.x=p.rise*7-p.lft*D;Lg[1].an.rotation.x=p.rise*7-p.rft*D;
-      eyes.forEach(e=>{const k=e.ir?.012:.008,x=e.bx+p.ex*k,y=e.by+p.ey*k;
+      eyes.forEach(e=>{const k=e.ir?.012:.008,x=e.bx+p.ex*k,y=e.by+p.ey*k,shut=p.shut>.5;
+        [e.p,e.ir,e.gl,e.rim,e.w].forEach(q=>{if(q)q.visible=!shut});e.lid.visible=shut;
         face(e.p,x,y,e.ir?.004:.0005);if(e.ir)face(e.ir,x,y,.0015);face(e.gl,x-.005,y+.008,e.ir?.007:.007)});
     }
     function ground(){pelvis.position.y=0;root.updateMatrixWorld(true);let m=1e9;
@@ -776,7 +926,7 @@ function r3(){
       }return V(0,1,0)}
     return {root,pelvis,pose,ground,anchor};
   }
-  function chair(scene,hipY){const g=new THREE.Group();scene.add(g);const top=hipY-.085;
+  function chair(scene,hipY,x=0,z=0,ry=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const top=hipY-.085;
     box(g,.52,.06,.47,COL.chair).position.set(0,top-.03,.1);
     box(g,.48,.5,.055,COL.chair).position.set(0,top+.36,-.18);
     box(g,.05,.28,.035,'ink',0).position.set(0,top+.08,-.2);
@@ -822,6 +972,7 @@ function r3(){
     const R=rig(scene,ex);
     R.pose(keys[0]);const hipY=R.ground();
     if(seated)chair(scene,hipY);
+    if(opts.chair)chair(scene,.5,-.66,-.18,.5);   // welcome: his office chair next to him
     const cd=def.cam,tgt=R.anchor(cd.t).clone().add(V(...(cd.o||[0,0,0])));
     const aMat=arrows(scene,R,keys,def,Math.max(.006,cd.d*.0072),seated,hipY);
     R.pose(keys[0]);if(seated){R.pelvis.position.y=hipY}else R.ground();
@@ -869,21 +1020,28 @@ requestAnimationFrame(loop);
 /* ---------- sound: a desk-bell "ding" ---------- */
 let actx=null;
 function unlockAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
-document.addEventListener('pointerdown',unlockAudio);
+document.addEventListener('pointerdown',unlockAudio);document.addEventListener('keydown',unlockAudio);
 function chime(vol=1){if(!S.sound||!actx)return;
   try{const t=actx.currentTime;[[1568,.22*vol],[2350,.08*vol],[3920,.04*vol]].forEach(([fq,v])=>{const o=actx.createOscillator(),g=actx.createGain();
     o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0005,t+1.6);
     o.connect(g).connect(actx.destination);o.start(t);o.stop(t+1.7)})}catch(e){}}
 
+// "Look back now": two clear beeps. Plays even when Sound is off, because the user isn't looking at the screen.
+function beep(){unlockAudio();if(!actx)return;
+  try{const t0=actx.currentTime;[[0,880],[.3,1320]].forEach(([d,fq])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=fq;
+    g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.32,t0+d+.012);g.gain.setValueAtTime(.32,t0+d+.17);g.gain.exponentialRampToValueAtTime(.0005,t0+d+.28);
+    o.connect(g).connect(actx.destination);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}}
+const SPEAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
 /* ---------- peek window (desktop): Flex peeks out of the screen corner ---------- */
 if(window.DF_PEEKMODE){peekMode();return}
 function peekMode(){
   document.documentElement.classList.add('peekmode');document.title='DeskFlex';
-  document.body.innerHTML=`<div class="pk" role="dialog" aria-label="Time for a break">
+  document.body.innerHTML=`<div class="pk" role="dialog" aria-label="${t('pkAria')}">
     <div class="pkfig"><svg id="pkf"></svg></div>
-    <div class="pkt"><div class="pkk"><span>Flex</span><button class="pkx" id="pkX" title="Skip this break" aria-label="Skip this break">×</button></div>
-     <b>Time for a short break.</b><span class="pks">Stand up and stretch. About 90 seconds.</span>
-     <div class="pkb"><button class="btn go sm" id="pkOpen">Open</button><button class="btn sm" id="pkSnz">Snooze 10 min</button></div></div></div>`;
+    <div class="pkt"><div class="pkk"><span>Flex</span><button class="pkx" id="pkX" title="${t('pkSkip')}" aria-label="${t('pkSkip')}">×</button></div>
+     <b>${t('pkTitle')}</b><span class="pks">${t('pkText')}</span>
+     <div class="pkb"><button class="btn go sm" id="pkOpen">${t('open')}</button><button class="btn sm" id="pkSnz">${t('snz10')}</button></div></div></div>`;
   animate($('#pkf'),{frame:'upper',seg:.55,hi:[],keys:[{ra:150,rb:-30},{ra:150,rb:25}]});
   $('#pkf').setAttribute('preserveAspectRatio','xMidYMax slice');   // big and cropped: he peeks up from the edge
   const act=a=>{document.documentElement.classList.add('pk-out');setTimeout(()=>window.DF_PEEK_ACT?window.DF_PEEK_ACT(a):console.log('peek:'+a),200)};
@@ -891,8 +1049,8 @@ function peekMode(){
 }
 
 /* ---------- state ---------- */
-const VERSION='1.3.0';
-const S=Object.assign({interval:45,perDay:0,workHours:true,whStart:8,whEnd:17,sound:true,paused:false,nextAt:0},store.get('settings',{}));
+const VERSION='1.4.0';
+const S=Object.assign({lang:'auto',interval:45,perDay:0,workHours:true,whStart:8,whEnd:17,sound:true,paused:false,nextAt:0},store.get('settings',{}));
 const save=()=>store.set('settings',S);
 let peeking=false,inCallWait=false,forcePeek=false;   // desktop: Flex is peeking / waiting for a call to end
 const pad=n=>String(n).padStart(2,'0');
@@ -903,14 +1061,14 @@ const hhmm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinut
 let stats=store.get('stats',{day:today(),done:0,secs:0,streak:0,lastDay:null,times:[]});
 function rollStats(){if(stats.day!==today()){stats={...stats,day:today(),done:0,secs:0,times:[]};store.set('stats',stats)}if(!stats.times)stats.times=[]}
 const streakNow=()=>stats.lastDay===today()||stats.lastDay===yesterday()?(stats.streak||0):0;
-const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYS=t('days');
 function backAt(){const n=new Date();
   for(let i=0;i<8;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,S.whStart,0),w=d.getDay();
-    if(w>=1&&w<=5&&d>n)return (i===0?'today':i===1?'tomorrow':DAYS[w])+' at '+pad(S.whStart)+':00'}return ''}
-// "14:00", "tomorrow at 11:00", "Mon at 11:00"
-function whenAt(ts){const d=new Date(ts),n=new Date(),days=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
-  return days<=0?hhmm(ts):(days===1?'tomorrow':DAYS[d.getDay()])+' at '+hhmm(ts)}
-function statusText(){if(S.paused)return 'Reminders paused';if(peeking)return 'Break time';if(inCallWait)return 'Waiting for your call to end';if(!inWorkHours())return 'Off duty · back '+backAt();return 'Next break '+(/^\d/.test(whenAt(S.nextAt))?'at ':'')+whenAt(S.nextAt)}
+    if(w>=1&&w<=5&&d>n){const tm=pad(S.whStart)+':00';return i===0?t('todayAt',{t:tm}):i===1?t('tomorrowAt',{t:tm}):t('dayAt',{d:DAYS[w],t:tm})}}return ''}
+// "at 14:00", "tomorrow at 11:00", "Mon at 11:00" (and the same in Swedish)
+function whenAt(ts){const d=new Date(ts),n=new Date(),days=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5),tm=hhmm(ts);
+  return days<=0?t('at',{t:tm}):days===1?t('tomorrowAt',{t:tm}):t('dayAt',{d:DAYS[d.getDay()],t:tm})}
+function statusText(){if(S.paused)return t('sPaused');if(peeking)return t('sBreak');if(inCallWait)return t('sCall');if(!inWorkHours())return t('sOff',{w:backAt()});return t('sNext',{w:whenAt(S.nextAt)})}
 function inWorkHours(d=new Date()){if(!S.workHours)return true;const dw=d.getDay(),h=d.getHours()+d.getMinutes()/60;return dw>=1&&dw<=5&&h>=S.whStart&&h<S.whEnd}
 /* Two ways to plan breaks:
    - every S.interval minutes (S.perDay = 0)
@@ -925,9 +1083,9 @@ function schedule(min){S.nextAt=min!=null?Date.now()+min*60000:S.perDay?nextSlot
 // After start-up or sleep: never pop up at once. A fixed-time break missed by less than an hour comes back in 5 minutes.
 function resync(){const now=Date.now();
   if(S.perDay&&S.nextAt&&S.nextAt<now&&now-S.nextAt<3600e3){S.nextAt=now+5*60000;save();render()}else schedule()}
-const planText=()=>S.perDay?`${S.perDay}× a day · ${daySlots(new Date()).map(hhmm).join(S.perDay===2?' and ':', ')}`:`Every ${S.interval} min`;
-const nextWhen=()=>{const w=whenAt(S.nextAt);return /^\d/.test(w)?'at '+w:w};
-const sitLine=()=>S.perDay?'Time to get up<br>and move.':`You have been seated<br>for ${S.interval} minutes.`;
+const planText=()=>S.perDay?t('planDay',{n:S.perDay,times:daySlots(new Date()).map(hhmm).join(S.perDay===2?t('and'):', ')}):t('planEvery',{m:S.interval});
+const nextWhen=()=>whenAt(S.nextAt);
+const sitLine=()=>S.perDay?t('sitDay'):t('sitMin',{m:S.interval});
 
 /* ---------- notifications ---------- */
 let swReg=null;
@@ -935,17 +1093,17 @@ const canSW=!window.DF_NO_SW&&'serviceWorker' in navigator&&/^https?:$/.test(loc
 if(canSW){try{navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{})}catch(e){}}
 function notifState(){try{return 'Notification' in window?Notification.permission:'unsupported'}catch(e){return 'unsupported'}}
 const AS=window.DF_AUTOSTART||null;   // set by the Windows desktop shell
-function renderNotif(){if(window.DF_DESKTOP){$('#notifField').classList.add('hide');return}const s=notifState(),b=$('#notifBtn'),t=$('#notifTxt');
-  b.classList.toggle('hide',s!=='default');t.textContent=s==='granted'?'On':s==='denied'?'Blocked':s==='unsupported'?'In-app':'';}
+function renderNotif(){if(window.DF_DESKTOP){$('#notifField').classList.add('hide');return}const s=notifState(),b=$('#notifBtn'),tx=$('#notifTxt');
+  b.classList.toggle('hide',s!=='default');tx.textContent=s==='granted'?t('nOn'):s==='denied'?t('nBlocked'):s==='unsupported'?t('nInApp'):'';}
 $('#notifBtn').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}renderNotif()};
-function notify(){const title='Flex: time to move!',body=S.perDay?'Time for your break. Stand up and stretch.':`You have been seated for ${S.interval} minutes. Time to stand up and stretch.`;
+function notify(){const title=t('nTitle'),body=S.perDay?t('nBodyDay'):t('nBody',{m:S.interval});
   if(window.DF_NOTIFY){try{window.DF_NOTIFY(title,body)}catch(e){}}
   else try{if(notifState()==='granted'){if(swReg&&swReg.showNotification)swReg.showNotification(title,{body,icon:'icon-192.png',tag:'deskflex',requireInteraction:true});
     else{const n=new Notification(title,{body,tag:'deskflex'});n.onclick=()=>{window.focus();n.close()}}}}catch(e){}
   chime();flashTitle()}
 let flashT=null;const TITLE=document.title;
 function flashTitle(){clearInterval(flashT);let on=false;const orig=TITLE;
-  flashT=setInterval(()=>{document.title=(on=!on)?'■ STAND UP ■':orig},1000);
+  flashT=setInterval(()=>{document.title=(on=!on)?t('standUp'):orig},1000);
   const stop=()=>{clearInterval(flashT);document.title=orig;window.removeEventListener('focus',stop)};window.addEventListener('focus',stop)}
 
 /* ---------- home ---------- */
@@ -968,27 +1126,27 @@ function tally(n){let s='';for(let i=0;i<n;i++){const grp=Math.floor(i/5),k=i%5,
 function renderTC(){rollStats();const now=new Date().getHours(),c=$('#tc');let h='';
   const a=S.whStart,b=Math.max(a,S.whEnd-1);c.style.gridTemplateColumns=`repeat(${b-a+1},1fr)`;
   for(let hr=a;hr<=b;hr++){const n=stats.times.filter(t=>Math.min(b,Math.max(a,t))===hr).length;h+=`<div class="${hr===now?'now':''}"><small>${pad(hr)}</small>${tally(Math.min(n,5))}</div>`}
-  c.innerHTML=h;$('#tcDate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  c.innerHTML=h;$('#tcDate').textContent=new Date().toLocaleDateString(LANG==='sv'?'sv-SE':'en-GB',{weekday:'short',day:'numeric',month:'short'});
   $('#stDone').textContent=stats.done;$('#stMin').textContent=Math.round(stats.secs/60);$('#stStreak').textContent=streakNow()}
 let lastLeftMin=null;
 const put=(e,v,html)=>{if(e._v!==v){e._v=v;html?e.innerHTML=v:e.textContent=v}};
 function render(){
-  put($('#toggleBtn'),S.paused?'Resume':'Pause');
+  put($('#toggleBtn'),S.paused?t('resume'):t('pause'));
   const ck=$('#clock'),st=$('#status'),bt=$('#bubTxt'),lbl=$('#ringLbl');
   if(S.paused||!inWorkHours()){
-    ck.classList.add('off');put(lbl,'Status');
-    if(S.paused){put(ck,'PAUSED');put(st,'Reminders are on hold');put(bt,'Reminders are paused. Press Resume when you want me back.')}
-    else{put(ck,'OFF DUTY');put(st,'Back '+backAt());put(bt,`It's outside your work hours. See you ${backAt()}.`)}
+    ck.classList.add('off');put(lbl,t('status'));
+    if(S.paused){put(ck,t('PAUSED'));put(st,t('held'));put(bt,t('bubPaused'))}
+    else{put(ck,t('OFFDUTY'));put(st,t('back',{w:backAt()}));put(bt,t('bubOff',{w:backAt()}))}
     if(lastLeftMin!==-1){drawRuler(S.perDay?60:S.interval,null);lastLeftMin=-1}return}
   if(lastLeftMin===-1)lastLeftMin=null;
-  if(peeking||inCallWait){ck.classList.add('off');put(lbl,'Status');
-    if(peeking){put(ck,'BREAK TIME');put(st,'Flex is waiting in the corner of your screen');put(bt,"Time to move! I'm waiting in the corner of your screen.")}
-    else{put(ck,'IN A CALL');put(st,'Waiting for your call to end');put(bt,"Looks like you're in a call. I'll wait until it's over.")}
+  if(peeking||inCallWait){ck.classList.add('off');put(lbl,t('status'));
+    if(peeking){put(ck,t('BREAKTIME'));put(st,t('peekSt'));put(bt,t('bubPeek'))}
+    else{put(ck,t('INCALL'));put(st,t('callSt'));put(bt,t('bubCall'))}
     return}
   ck.classList.remove('off');const left=S.nextAt-Date.now();ck.textContent=fmt(left);
-  put(lbl,'Next break in');
-  put(st,S.perDay?`<b>${S.perDay}× a day</b> · ${daySlots(new Date()).map(hhmm).join(' · ')}`:`Every <b>${S.interval} min</b>${S.workHours?` · Mon–Fri ${pad(S.whStart)}–${pad(S.whEnd)}`:''}`,true);
-  put(bt,`I'll tell you when it's time to move. Next break ${nextWhen()}.`);
+  put(lbl,t('nextIn'));
+  put(st,S.perDay?t('stPerDay',{n:S.perDay,times:daySlots(new Date()).map(hhmm).join(' · ')}):t('stEvery',{m:S.interval})+(S.workHours?` · ${t('monFri')} ${pad(S.whStart)}–${pad(S.whEnd)}`:''),true);
+  put(bt,t('bubNext',{w:nextWhen()}));
   const lm=Math.max(0,left/60000),tot=S.perDay?[60,120,180,240,360,480,720,1440].find(t=>t>=lm)||Math.ceil(lm/1440)*1440:S.interval;
   if(lastLeftMin===null||Math.abs(lm-lastLeftMin)>.05||tot!==drawRuler.tot){drawRuler.tot=tot;drawRuler(tot,Math.min(tot,lm));lastLeftMin=lm}
 }
@@ -997,7 +1155,7 @@ function intSeg(c,onPick){c.innerHTML='';
   const opts=[20,30,45,60,...(S.interval===90&&!S.perDay?[90]:[])].map(m=>({m})).concat([3,2,1].map(d=>({d})));
   opts.forEach((o,i)=>{const b=document.createElement('button');
     b.className=(o.d?S.perDay===o.d:!S.perDay&&S.interval===o.m)?'on':'';if(o.d&&!opts[i-1].d)b.classList.add('sep');
-    b.textContent=o.d?o.d+'×/day':o.m<60?o.m+'m':o.m===60?'1h':'1.5h';b.title=o.d?`${o.d} break${o.d>1?'s':''} a day at fixed times`:`A break every ${o.m} minutes`;
+    b.textContent=o.d?t('perDay',{n:o.d}):o.m<60?o.m+'m':o.m===60?'1h':'1.5h';b.title=o.d?t('tPerDay',{n:o.d}):t('tEvery',{m:o.m});
     b.onclick=()=>{if(o.d)S.perDay=o.d;else{S.perDay=0;S.interval=o.m}save();onPick&&onPick();intSeg(c,onPick)};c.appendChild(b)})}
 function renderSeg(){intSeg($('#intSeg'),()=>{lastLeftMin=null;schedule();toast(planText())})}
 function renderWH(){
@@ -1009,7 +1167,7 @@ const whChanged=()=>{lastLeftMin=null;if(inWorkHours()||S.perDay)schedule();rend
 const rock=(id,key,cb)=>{const b=$(id);const r=()=>b.classList.toggle('on',!!S[key]);r();b.onclick=()=>{S[key]=!S[key];save();r();cb&&cb()}};
 rock('#whSw','workHours',whChanged);
 if(AS){const b=$('#asSw'),set=on=>b.classList.toggle('on',!!on);$('#asField').classList.remove('hide');AS.get().then(set);
-  b.onclick=async()=>{const on=!b.classList.contains('on');set(on);await AS.set(on);const now=await AS.get();set(now);toast(now?'Starts with Windows':'Autostart off')}}
+  b.onclick=async()=>{const on=!b.classList.contains('on');set(on);await AS.set(on);const now=await AS.get();set(now);toast(now?t('asOn'):t('asOff'))}}
 rock('#sndSw','sound',()=>{if(S.sound){unlockAudio();setTimeout(chime,30)}});
 $('#toggleBtn').onclick=()=>{S.paused=!S.paused;lastLeftMin=null;if(!S.paused)schedule();save();render()};
 $('#nowBtn').onclick=()=>startRoutine();
@@ -1038,7 +1196,7 @@ async function due(now){
 }
 function peekAction(a){peeking=false;inCallWait=false;
   if(a==='open'){S.nextAt=Date.now()+5*60000;save();showPrompt()}
-  else if(a==='snooze'){schedule(10);toast('Snoozed 10 min')}
+  else if(a==='snooze'){schedule(10);toast(t('snoozed',{m:10}))}
   else if(a==='skip')schedule();
   else schedule(10);
   render()}
@@ -1052,20 +1210,20 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   if(b.dataset.tab==='lib'&&!$('#libGrid').children.length)renderLib('All')});
 function renderLib(area){
   const fl=$('#filters');fl.innerHTML='';
-  AREAS.forEach(a=>{const b=document.createElement('button');b.className=a===area?'on':'';b.textContent=a;b.onclick=()=>renderLib(a);fl.appendChild(b)});
+  AREAS.forEach(a=>{const b=document.createElement('button');b.className=a===area?'on':'';b.textContent=t('area')[a];b.onclick=()=>renderLib(a);fl.appendChild(b)});
   const g=$('#libGrid');g.innerHTML='';const list=EX.filter(e=>area==='All'||e.area===area);
   list.forEach(e=>{const c=document.createElement('button');c.className='ex';
-    c.innerHTML=`<div class="exh"><span>FIG. ${e.no}</span><span>${e.secs} SEC</span></div>`;
+    c.innerHTML=`<div class="exh"><span>FIG. ${e.no}</span><span>${t('sec',{s:e.secs})}</span></div>`;
     const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','fig');c.appendChild(svg);
-    c.insertAdjacentHTML('beforeend',`<div class="exb" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${e.name}</b><div class="meta">${e.area} · ${e.view==='side'||e.seated?'seated':'standing'}</div></div>${bodyMap(e.area)}</div>`);
+    c.insertAdjacentHTML('beforeend',`<div class="exb" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${exName(e)}</b><div class="meta">${t('area')[e.area]} · ${e.view==='side'||e.seated?t('seated'):t('standing')}</div></div>${bodyMap(e.area)}</div>`);
     c.onclick=()=>startRoutine([e]);g.appendChild(c);animate(svg,e)})}
 
 /* ---------- break flow ---------- */
 let breakOpen=false,routine=[],idx=0,timer=null,remain=0,doneSecs=0;
 const ov=$('#ov'),sheet=$('#sheet');
-function fsBtn(){try{return document.fullscreenEnabled?`<button class="fsb" onclick="window.__fs()">${document.fullscreenElement?'Exit full screen':'Full screen'}</button>`:''}catch(e){return ''}}
+function fsBtn(){try{return document.fullscreenEnabled?`<button class="fsb" onclick="window.__fs()">${document.fullscreenElement?t('fsExit'):t('fs')}</button>`:''}catch(e){return ''}}
 window.__fs=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
-document.addEventListener('fullscreenchange',()=>document.querySelectorAll('.fsb').forEach(b=>b.textContent=document.fullscreenElement?'Exit full screen':'Full screen'));
+document.addEventListener('fullscreenchange',()=>document.querySelectorAll('.fsb').forEach(b=>b.textContent=document.fullscreenElement?t('fsExit'):t('fs')));
 function openOv(){if(peeking&&window.DF_PEEK_CLOSE){window.DF_PEEK_CLOSE();peeking=false}inCallWait=false;
   ov.classList.remove('hide');breakOpen=true;document.body.style.overflow='hidden'}
 let stage3=null;
@@ -1082,79 +1240,84 @@ function closeOv(){drop3();ov.classList.add('hide');breakOpen=false;clearInterva
   try{window.DF_DONE&&window.DF_DONE()}catch(e){}}
 function pickRoutine(){const areas=['Neck','Shoulders','Back','Arms','Legs','Eyes'].sort(()=>Math.random()-.5).slice(0,3);
   return areas.map(a=>{const xs=EX.filter(e=>e.area===a);return xs[Math.floor(Math.random()*xs.length)]})}
-function stripHTML(){return `<div class="strip">${['Save your work','Stand up','Stretch'].map((t,i)=>`<div class="panel"><svg id="q${i}"></svg><div class="cap"><span class="num">${i+1}</span>${t}</div></div>`).join('')}</div>`}
+function stripHTML(){return `<div class="strip">${t('strip').map((x,i)=>`<div class="panel"><svg id="q${i}"></svg><div class="cap"><span class="num">${i+1}</span>${x}</div></div>`).join('')}</div>`}
 function showPrompt(here){if(!here)try{window.DF_SHOW&&window.DF_SHOW()}catch(e){}openOv();const preview=pickRoutine(),total=preview.reduce((a,e)=>a+e.secs,0);
-  sheet.innerHTML=`<div class="band"><span>■ Attention</span><span>${pad(new Date().getHours())}:${pad(new Date().getMinutes())}${fsBtn()}</span></div>
-   <div class="cbody center"><div class="k" style="margin-bottom:10px">Flex says</div><h3>${sitLine()}</h3>
-   <p style="margin-top:0;margin-bottom:18px;font-size:18px">Time to stand up and stretch. It takes ${total} seconds. You can hold your coffee, just don't spill it.</p>
+  sheet.innerHTML=`<div class="band"><span>${t('attention')}</span><span>${pad(new Date().getHours())}:${pad(new Date().getMinutes())}${fsBtn()}</span></div>
+   <div class="cbody center"><div class="k" style="margin-bottom:10px">${t('flexSays')}</div><h3>${sitLine()}</h3>
+   <p style="margin-top:0;margin-bottom:18px;font-size:18px">${t('pText',{s:total})}</p>
    ${stripHTML()}
-   <div class="meta" style="margin-top:12px">On the card today: ${preview.map(e=>e.name).join(' / ')}</div>
-   <div class="btns"><button class="btn go" id="pGo" data-enter>Begin · ${total} sec</button><button class="btn" id="pSnz" data-esc>Snooze 5 min</button><button class="btn" id="pSkip">Skip this one</button></div>
-   <div class="kbd">Enter = begin · Esc = snooze</div></div>`;
+   <div class="meta" style="margin-top:12px">${t('onCard',{list:preview.map(exName).join(' / ')})}</div>
+   <div class="btns"><button class="btn go" id="pGo" data-enter>${t('begin',{s:total})}</button><button class="btn" id="pSnz" data-esc>${t('snz5')}</button><button class="btn" id="pSkip">${t('skip')}</button></div>
+   <div class="kbd">${t('pKbd')}</div></div>`;
   PANELS.forEach((p,i)=>animate($('#q'+i),p));
   $('#pGo').onclick=()=>startRoutine(preview);
-  $('#pSnz').onclick=()=>{closeOv();schedule(5);toast('Snoozed 5 min')};
+  $('#pSnz').onclick=()=>{closeOv();schedule(5);toast(t('snoozed',{m:5}))};
   $('#pSkip').onclick=()=>{closeOv();schedule()};
 }
 function startRoutine(list){routine=list||pickRoutine();idx=0;doneSecs=0;openOv();showEx()}
 function showEx(){
   drop3();clearInterval(timer);const e=routine[idx];remain=e.secs;
-  sheet.innerHTML=`<div class="band"><span>Instruction ${idx+1} / ${routine.length}</span><span>${e.area} · ${e.view==='side'||e.seated?'seated':'standing'}${fsBtn()}</span></div>
+  const last=idx>=routine.length-1;
+  sheet.innerHTML=`<div class="band"><span>${t('instr',{i:idx+1,n:routine.length})}</span><span>${t('area')[e.area]} · ${e.view==='side'||e.seated?t('seated'):t('standing')}${fsBtn()}</span></div>
    <div class="cbody split">
-    <div class="figbox"><div class="v3" id="efig3"><span class="tag3 r" id="dragTag">Drag to rotate</span><svg id="efig" style="width:100%;height:100%;display:block"></svg></div>
-     <div class="cap"><span>Fig. ${e.no} · Flex · <span style="color:var(--hi)">■</span> = working</span><span class="vt" id="vt"><button data-v="3">3D</button><button data-v="2">2D</button></span></div></div>
-    <div class="txt"><h3>${e.name}</h3>
-     <ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
-     <div class="cd"><div class="digits" id="cnt">${remain}</div><div class="mute">seconds<br>remaining</div></div>
+    <div class="figbox"><div class="v3" id="efig3"><span class="tag3 r" id="dragTag">${t('drag')}</span><svg id="efig" style="width:100%;height:100%;display:block"></svg></div>
+     <div class="cap"><span>${t('figCap',{no:e.no})}</span><span class="vt" id="vt"><button data-v="3">3D</button><button data-v="2">2D</button></span></div></div>
+    <div class="txt"><h3>${exName(e)}</h3>
+     <ol class="steps">${exSteps(e).map(s=>`<li>${s}</li>`).join('')}</ol>
+     ${e.away?`<div class="cue">${SPEAKER}<span>${t('cue')}</span></div>`:''}
+     <div class="cd"><div class="digits" id="cnt">${remain}</div><div class="mute">${t('secLeft')}</div></div>
      <div class="pbar"><div id="bar"></div></div>
-     <div class="btns"><button class="btn go" id="eNext" data-enter>${idx<routine.length-1?'Next':'Finish'}</button><button class="btn" id="ePause" data-space>Pause</button><button class="btn" id="eStop" data-esc>Stop</button></div>
-     <div class="kbd">Enter = ${idx<routine.length-1?'next':'finish'} · Space = pause · Esc = stop</div>
+     <div class="btns"><button class="btn go" id="eNext" data-enter>${last?t('finish'):t('next')}</button><button class="btn" id="ePause" data-space>${t('pause')}</button><button class="btn" id="eStop" data-esc>${t('stop')}</button></div>
+     <div class="kbd">${t('eKbd',{a:last?t('kFinish'):t('kNext')})}</div>
     </div></div>`;
   mountFig(e);
   $('#vt').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.view3d=b.dataset.v==='3';save();mountFig(e)});
   let paused=false;
-  $('#ePause').onclick=()=>{paused=!paused;$('#ePause').textContent=paused?'Resume':'Pause'};
+  $('#ePause').onclick=()=>{paused=!paused;$('#ePause').textContent=paused?t('resume'):t('pause')};
   $('#eNext').onclick=()=>next(e.secs-remain);
   $('#eStop').onclick=()=>finish(true);
-  timer=setInterval(()=>{if(paused)return;remain--;$('#cnt').textContent=Math.max(0,remain);$('#bar').style.width=(100*(1-remain/e.secs))+'%';if(remain<=0)next(e.secs)},1000);
+  timer=setInterval(()=>{if(paused)return;remain--;$('#cnt').textContent=Math.max(0,remain);$('#bar').style.width=(100*(1-remain/e.secs))+'%';if(remain<=0){if(e.away)beep();next(e.secs,!!e.away)}},1000);
 }
-function next(secs){doneSecs+=secs;if(idx<routine.length-1){idx++;chime();showEx()}else finish(false)}
-function finish(stopped){
+function next(secs,quiet){doneSecs+=secs;if(idx<routine.length-1){idx++;if(!quiet)chime();showEx()}else finish(false,quiet)}
+function finish(stopped,quiet){
   drop3();clearInterval(timer);
   const logged=doneSecs>=10;
   if(logged){rollStats();stats.done++;stats.secs+=doneSecs;stats.times.push(new Date().getHours());
     if(stats.lastDay!==today())stats.streak=(stats.lastDay===yesterday()?(stats.streak||0):0)+1;stats.lastDay=today();store.set('stats',stats)}
   schedule();renderTC();
   if(stopped){closeOv();return}
-  chime();
-  sheet.innerHTML=`<div class="band"><span>Inspection passed</span><span>${pad(new Date().getHours())}:${pad(new Date().getMinutes())}</span></div>
-   <div class="cbody center" style="text-align:center"><div><div class="stamp">DONE</div></div>
-   <h3>${logged?`Break Nº ${stats.done} logged.`:'That was quick.'}</h3>
-   <p style="margin-top:0;margin-bottom:0;font-size:16px">${logged?"Flex stamped it on today's time card.":"Breaks shorter than 10 seconds don't go on the time card."} Next break ${nextWhen()}.</p>
-   <div class="btns" style="justify-content:center;margin-top:20px"><button class="btn go" id="fOk" data-enter data-esc>Back to work</button><button class="btn" id="fMore">One more</button></div></div>`;
+  if(!quiet)chime();
+  sheet.innerHTML=`<div class="band"><span>${t('passed')}</span><span>${pad(new Date().getHours())}:${pad(new Date().getMinutes())}</span></div>
+   <div class="cbody center" style="text-align:center"><div><div class="stamp">${t('DONE')}</div></div>
+   <h3>${logged?t('logged',{n:stats.done}):t('quick')}</h3>
+   <p style="margin-top:0;margin-bottom:0;font-size:16px">${logged?t('stamped'):t('tooShort')} ${t('nextDot',{w:nextWhen()})}</p>
+   <div class="btns" style="justify-content:center;margin-top:20px"><button class="btn go" id="fOk" data-enter data-esc>${t('backWork')}</button><button class="btn" id="fMore">${t('oneMore')}</button></div></div>`;
   $('#fOk').onclick=closeOv;
   $('#fMore').onclick=()=>startRoutine([EX[Math.floor(Math.random()*EX.length)]]);
 }
 ov.addEventListener('click',e=>{if(e.target===ov&&sheet.querySelector('#fOk'))closeOv()});
 /* ---------- first run: one screen that explains everything ---------- */
 function showWelcome(){openOv();
-  sheet.innerHTML=`<div class="band"><span>Welcome to DeskFlex</span><span>v${VERSION}</span></div>
+  sheet.innerHTML=`<div class="band"><span>${t('welcome')}</span><span>v${VERSION}</span></div>
    <div class="cbody center"><div class="wel">
-    <div class="figw"><svg id="wfig"></svg></div>
-    <div><div class="k" style="margin-bottom:10px">Flex says</div><h3>Hi, I'm Flex.</h3>
-     <p>Sitting still all day is hard on your body. I'll remind you to get up and do three short exercises. It takes about 90 seconds.</p>
-     <ol class="steps"><li>I count down to your next break.</li><li>When it's time, I pop up and show you what to do.</li><li>Follow along. Every break goes on today's time card.</li></ol>
-     <div class="opts"><div class="field"><small>Remind me</small><div class="seg" id="wInt"></div></div>
-      ${AS?'<div class="field"><small>Start with Windows</small><button class="rock on" id="wAs"><span>ON</span><span>OFF</span></button></div>':''}</div>
-     <div class="btns" style="margin-top:22px"><button class="btn go" id="wGo" data-enter data-esc>Got it · start</button><button class="btn" id="wTry">Try a break now</button></div>
-     ${window.DF_DESKTOP?'':'<div class="kbd" style="display:block">Want it on your PC? <a href="https://github.com/Nomarcus/DeskFlex/releases/latest/download/DeskFlex-Setup.exe" style="color:var(--ink)">Download DeskFlex for Windows</a></div>'}
+    <div class="figw" id="wfig3"><svg id="wfig"></svg></div>
+    <div><div class="k" style="margin-bottom:10px">${t('flexSays')}</div><h3>${t('hi')}</h3>
+     <p>${t('wText')}</p>
+     <ol class="steps">${t('wSteps').map(x=>`<li>${x}</li>`).join('')}</ol>
+     <div class="opts"><div class="field"><small>${t('remind')}</small><div class="seg" id="wInt"></div></div>
+      <div class="field"><small>${t('language')}</small><div class="seg" id="wLang"><button data-lang="en">English</button><button data-lang="sv">Svenska</button></div></div>
+      ${AS?`<div class="field"><small>${t('autostart')}</small><button class="rock on" id="wAs"><span>${t('on')}</span><span>${t('off')}</span></button></div>`:''}</div>
+     <div class="btns" style="margin-top:22px"><button class="btn go" id="wGo" data-enter data-esc>${t('gotIt')}</button><button class="btn" id="wTry">${t('tryNow')}</button></div>
+     ${window.DF_DESKTOP?'':`<div class="kbd" style="display:block">${t('wantPc')} <a href="https://github.com/Nomarcus/DeskFlex/releases/latest/download/DeskFlex-Setup.exe" style="color:var(--ink)">${t('dlWin')}</a></div>`}
     </div></div></div>`;
   animate($('#wfig'),{frame:'full',seg:.55,hi:['torso'],keys:[{ra:150,rb:-30},{ra:150,rb:25}]});
-  intSeg($('#wInt'));
+  const mountW=()=>{const R=r3();if(!R||!$('#wfig3')||stage3)return;stage3=R.Stage($('#wfig3'),WAVE3,{def:WAVE3,chair:true});if(stage3)$('#wfig').style.display='none'};
+  if(THREE_READY)mountW();else onThree.push(mountW);
+  intSeg($('#wInt'));markLang($('#wLang'));
   const wAs=$('#wAs');if(wAs)wAs.onclick=()=>wAs.classList.toggle('on');
   const done=()=>{store.set('welcomed',VERSION);if(AS)AS.set(!!(wAs&&wAs.classList.contains('on'))).then(()=>{const b=$('#asSw');AS.get().then(on=>b&&b.classList.toggle('on',on))});
     S.paused=false;schedule();renderSeg()};
-  $('#wGo').onclick=()=>{done();closeOv();toast('Next break '+nextWhen())};
+  $('#wGo').onclick=()=>{done();closeOv();toast(t('nextT',{w:nextWhen()}))};
   $('#wTry').onclick=()=>{done();startRoutine()};
 }
 
@@ -1170,9 +1333,12 @@ function toast(t){const n=$('#toast');$('#toastTxt').textContent=t;n.classList.a
 // Never pop a break the moment the app starts (e.g. at Windows login): start a fresh interval instead.
 if(!S.nextAt||S.nextAt<Date.now())resync();else if(!S.perDay&&S.nextAt-Date.now()>S.interval*60000)schedule();
 if(canSW)navigator.serviceWorker.addEventListener?.('message',ev=>{if(ev.data==='start-break')startRoutine()});
+function markLang(root){root.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);
+  b.onclick=()=>{if(b.dataset.lang===LANG)return;S.lang=b.dataset.lang;save();if(window.DF_PEEK_CLOSE)window.DF_PEEK_CLOSE();setTimeout(()=>location.reload(),250)}})}
+markLang($('#langSw'));
 renderSeg();renderWH();renderNotif();renderTC();render();
 if(window.DF_DESKTOP)$('#getApp').remove();
-window.DF={start:()=>{if(!breakOpen||!sheet.querySelector('#eNext'))startRoutine()},toggle:()=>$('#toggleBtn').click(),paused:()=>!!S.paused,status:statusText,toast:t=>toast(t),peekAction,dueNow:f=>{if(breakOpen)closeOv();forcePeek=!!f;due(Date.now())}};
+window.DF={t,lang:LANG,start:()=>{if(!breakOpen||!sheet.querySelector('#eNext'))startRoutine()},toggle:()=>$('#toggleBtn').click(),paused:()=>!!S.paused,status:statusText,toast:t=>toast(t),peekAction,dueNow:f=>{if(breakOpen)closeOv();forcePeek=!!f;due(Date.now())}};
 animate($('#turn2d'),{frame:'full',seg:.55,hi:['torso'],keys:[{ra:150,rb:-30},{ra:150,rb:25}]});
 function mountHero(){const R=r3();if(!R)return;const s=R.Stage($('#turn'),HERO3,{def:HERO3,turntable:true});if(s)$('#turn2d').style.display='none'}
 if(THREE_READY)mountHero();else onThree.push(mountHero);

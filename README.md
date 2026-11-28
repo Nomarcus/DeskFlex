@@ -14,7 +14,7 @@ Releasen innehåller:
 - `DeskFlex-Setup-x.y.z.exe`: rekommenderas. Installerar för din användare utan adminrättigheter, lägger DeskFlex i Start-menyn och kan avinstalleras under *Inställningar → Appar*.
 - `DeskFlex.exe`: portabel version, en fil som startas direkt utan installation.
 
-Första gången visar Flex en välkomstskärm. Där väljer du hur ofta du vill bli påmind (var 20–60:e minut, eller 1–3 gånger per dag på fasta tider) och om appen ska starta med Windows. Sedan ligger DeskFlex i systemfältet vid klockan. När det är dags tittar Flex diskret fram i hörnet av skärmen (Open / Snooze). Under samtal och möten väntar han.
+Första gången visar Flex en välkomstskärm. Där väljer du hur ofta du vill bli påmind (var 20–60:e minut, eller 1–3 gånger per dag på fasta tider) och om appen ska starta med Windows. Sedan ligger DeskFlex i systemfältet vid klockan. När det är dags tittar Flex diskret fram i hörnet av skärmen (Open / Snooze). Under samtal och möten väntar han. Appen finns på svenska och engelska och följer datorns språk. Det går att byta med EN/SV. Bland övningarna finns ögonvila där man blundar eller tittar ut genom fönstret, och ett pip säger till när det är dags att titta tillbaka.
 
 ## Utveckla
 

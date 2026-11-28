@@ -45,25 +45,25 @@
   }
 
   /* ---------- settings backup ---------- */
-  const KEYS = ['settings', 'stats', 'welcomed'];
-  let persistT = 0;
+  // Written right away on every change, with a time stamp. On start the newest copy wins,
+  // so nothing is lost if the WebView didn't get to flush localStorage (crash, killed process).
+  const KEYS = ['settings', 'stats', 'welcomed', 't'];
+  const localT0 = +(localStorage.getItem('df_t') || 0);   // read before the app script runs and saves anything
+  let restored = false, pending = false;                  // don't overwrite the backup until restore() has run
   window.DF_PERSIST = () => {
-    clearTimeout(persistT);
-    persistT = setTimeout(() => {
-      try {
-        const d = {};
-        for (const k of KEYS) d[k] = localStorage.getItem('df_' + k);
-        quiet(Neutralino.storage.setData('deskflex', JSON.stringify(d)));
-      } catch (e) {}
-    }, 400);
+    if (!restored) { pending = true; return; }
+    try {
+      const d = {};
+      for (const k of KEYS) d[k] = localStorage.getItem('df_' + k);
+      quiet(Neutralino.storage.setData('deskflex', JSON.stringify(d)));
+    } catch (e) {}
   };
   async function restore() {
     try {
-      if (localStorage.getItem('df_settings') || localStorage.getItem('df_welcomed')) return false;
       const d = JSON.parse(await Neutralino.storage.getData('deskflex'));
-      let changed = false;
-      for (const k of KEYS) if (d[k]) { localStorage.setItem('df_' + k, d[k]); changed = true; }
-      return changed;
+      if (!d || +(d.t || 0) <= localT0) return false;
+      for (const k of KEYS) if (d[k] != null) localStorage.setItem('df_' + k, d[k]);
+      return true;
     } catch (e) { return false; }
   }
 
@@ -153,7 +153,7 @@
     if (await inCall()) return 'busy';
     await quiet(Neutralino.storage.setData('peekAction', ''));
     try {
-      peek = await Neutralino.os.spawnProcess(`"${exePath()}" --url=/index.html#peek --window-title=DeskFlex --window-width=400 --window-height=140 --window-min-width=300 --window-min-height=100 ` +
+      peek = await Neutralino.os.spawnProcess(`"${exePath()}" --url=/index.html#peek-${(window.DF && window.DF.lang) || 'en'} --window-title=DeskFlex --window-width=400 --window-height=140 --window-min-width=300 --window-min-height=100 ` +
         '--window-borderless=true --window-skip-taskbar=true --window-always-on-top=true --window-resizable=false --window-hidden=true --window-center=false --window-use-saved-state=false');
       return 'shown';
     } catch (e) { peek = null; return 'failed'; }
@@ -169,6 +169,8 @@
   });
 
   /* ---------- tray ---------- */
+  // Texts come from the app's dictionary (English or Swedish), with English fallbacks.
+  const T = (k, en) => (window.DF && window.DF.t ? window.DF.t(k) : en);
   let trayKey = '';
   function tray() {
     const D = window.DF;
@@ -182,11 +184,11 @@
       menuItems: [
         { id: 'status', text: status || 'DeskFlex', isDisabled: true },
         { text: '-' },
-        { id: 'open', text: 'Open DeskFlex' },
-        { id: 'break', text: 'Start a break now' },
-        { id: 'pause', text: paused ? 'Resume reminders' : 'Pause reminders' },
+        { id: 'open', text: T('trOpen', 'Open DeskFlex') },
+        { id: 'break', text: T('trBreak', 'Start a break now') },
+        { id: 'pause', text: paused ? T('trResume', 'Resume reminders') : T('trPause', 'Pause reminders') },
         { text: '-' },
-        { id: 'quit', text: 'Quit DeskFlex' },
+        { id: 'quit', text: T('trQuit', 'Quit DeskFlex') },
       ],
     }));
   }
@@ -195,6 +197,8 @@
   Neutralino.events.on('ready', async () => {
     if (!(await claimInstance())) return;
     if (await restore()) { location.reload(); return; }
+    restored = true;
+    if (pending) window.DF_PERSIST();
     if (hiddenStart) quiet(Neutralino.window.hide());
     tray();
     setInterval(tray, 15000);
@@ -213,7 +217,7 @@
     await quiet(Neutralino.window.hide());
     if (!hintShown) {
       hintShown = true;
-      window.DF_NOTIFY('DeskFlex is still running', 'Flex is in the system tray and will tell you when it is time to move.');
+      window.DF_NOTIFY(T('stillTitle', 'DeskFlex is still running'), T('stillBody', 'Flex is in the system tray and will tell you when it is time to move.'));
     }
   });
 })();

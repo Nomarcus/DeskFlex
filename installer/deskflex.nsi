@@ -42,12 +42,13 @@ VIAddVersionKey "LegalCopyright"  "© 2026 ${PUBLISHER}"
 !define MUI_ICON   "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "Install DeskFlex"
-!define MUI_WELCOMEPAGE_TEXT "Flex reminds you to stand up and stretch during the workday, and shows you three short exercises.$\r$\n$\r$\nDeskFlex installs for your user only. No admin rights are needed, and nothing leaves your computer.$\r$\n$\r$\nClick Install to continue."
-!define MUI_FINISHPAGE_TITLE "DeskFlex is installed"
-!define MUI_FINISHPAGE_TEXT "You will find DeskFlex in the Start menu. While it runs, Flex sits in the system tray next to the clock."
+; Texts in English and Swedish (LangStrings below). NSIS picks the Windows display language.
+!define MUI_WELCOMEPAGE_TITLE "$(WelcomeTitle)"
+!define MUI_WELCOMEPAGE_TEXT "$(WelcomeText)"
+!define MUI_FINISHPAGE_TITLE "$(FinishTitle)"
+!define MUI_FINISHPAGE_TEXT "$(FinishText)"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\DeskFlex.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Start DeskFlex now"
+!define MUI_FINISHPAGE_RUN_TEXT "$(RunText)"
 
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW WelcomeInstallButton
 !insertmacro MUI_PAGE_WELCOME
@@ -56,10 +57,26 @@ VIAddVersionKey "LegalCopyright"  "© 2026 ${PUBLISHER}"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "Swedish"
+
+LangString WelcomeTitle ${LANG_ENGLISH} "Install DeskFlex"
+LangString WelcomeTitle ${LANG_SWEDISH} "Installera DeskFlex"
+LangString WelcomeText  ${LANG_ENGLISH} "Flex reminds you to stand up and stretch during the workday, and shows you three short exercises.$\r$\n$\r$\nDeskFlex installs for your user only. No admin rights are needed, and nothing leaves your computer.$\r$\n$\r$\nClick Install to continue."
+LangString WelcomeText  ${LANG_SWEDISH} "Flex påminner dig om att resa dig och sträcka på dig under arbetsdagen, och visar tre korta övningar.$\r$\n$\r$\nDeskFlex installeras bara för din användare. Inga administratörsrättigheter behövs, och ingenting lämnar datorn.$\r$\n$\r$\nKlicka på Installera för att fortsätta."
+LangString FinishTitle  ${LANG_ENGLISH} "DeskFlex is installed"
+LangString FinishTitle  ${LANG_SWEDISH} "DeskFlex är installerat"
+LangString FinishText   ${LANG_ENGLISH} "You will find DeskFlex in the Start menu. While it runs, Flex sits in the system tray next to the clock."
+LangString FinishText   ${LANG_SWEDISH} "Du hittar DeskFlex på Start-menyn. Medan appen körs finns Flex i systemfältet vid klockan."
+LangString RunText      ${LANG_ENGLISH} "Start DeskFlex now"
+LangString RunText      ${LANG_SWEDISH} "Starta DeskFlex nu"
+LangString InstallBtn   ${LANG_ENGLISH} "&Install"
+LangString InstallBtn   ${LANG_SWEDISH} "&Installera"
+LangString ShortcutDesc ${LANG_ENGLISH} "Movement breaks with Flex"
+LangString ShortcutDesc ${LANG_SWEDISH} "Rörelsepauser med Flex"
 
 Function WelcomeInstallButton
   GetDlgItem $0 $HWNDPARENT 1
-  SendMessage $0 ${WM_SETTEXT} 0 "STR:&Install"
+  SendMessage $0 ${WM_SETTEXT} 0 "STR:$(InstallBtn)"
 FunctionEnd
 
 !macro StopApp
@@ -73,7 +90,7 @@ Section "DeskFlex"
   SetOutPath "$INSTDIR"
   File "/oname=DeskFlex.exe" "${EXE}"
   WriteUninstaller "$INSTDIR\Uninstall DeskFlex.exe"
-  CreateShortcut "$SMPROGRAMS\DeskFlex.lnk" "$INSTDIR\DeskFlex.exe" "" "$INSTDIR\DeskFlex.exe" 0 SW_SHOWNORMAL "" "Movement breaks with Flex"
+  CreateShortcut "$SMPROGRAMS\DeskFlex.lnk" "$INSTDIR\DeskFlex.exe" "" "$INSTDIR\DeskFlex.exe" 0 SW_SHOWNORMAL "" "$(ShortcutDesc)"
 
   ; Apps & features entry
   WriteRegStr   HKCU "${UNINST}" "DisplayName"          "${APP}"
