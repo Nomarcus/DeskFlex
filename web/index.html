@@ -207,6 +207,7 @@ html,body{height:100%}
 .sel{font:600 12px var(--mono);color:var(--ink);background:var(--fill);border:1.5px solid var(--ink);border-radius:0;padding:5px 6px;cursor:pointer}
 .ntxt{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .s-lib .seg{margin-bottom:4px}
+.seg .cnt{opacity:.55;font-weight:400;margin-left:2px}
 .s-about{grid-area:lib;min-height:0;overflow:auto}
 .about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:34px;padding-top:6px}
 .about h2{font:900 clamp(34px,4.4vw,58px)/.9 var(--cond);font-stretch:62%;text-transform:uppercase;margin:4px 0 12px}
@@ -1108,13 +1109,17 @@ function r3(){
 
 /* ---------- animation loop ---------- */
 const actors=new Set();
-function animate(svg,ex){const {draw,keys}=makeFig(svg,ex);const a={svg,draw,keys,seg:ex.seg||1,t0:performance.now()};actors.add(a);draw(keys[0]);return a}
+// Only figures on screen are animated (the library has 50 of them).
+const seen=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(es=>es.forEach(e=>{if(e.target._a)e.target._a.vis=e.isIntersecting})):null;
+function animate(svg,ex){const {draw,keys}=makeFig(svg,ex);const a={svg,draw,keys,seg:ex.seg||1,t0:performance.now(),vis:true};actors.add(a);draw(keys[0]);
+  if(seen){svg._a=a;seen.observe(svg)}return a}
 const ease=t=>.5-.5*Math.cos(Math.PI*t);
 const idle=()=>document.hidden||!!window.DF_HIDDEN;   // hidden tab, or desktop window hidden in the tray
 function loop(now){
   if(idle()){setTimeout(()=>requestAnimationFrame(loop),500);return}
   for(const a of actors){
-    if(!a.svg.isConnected){actors.delete(a);continue}
+    if(!a.svg.isConnected){actors.delete(a);if(seen)seen.unobserve(a.svg);continue}
+    if(!a.vis)continue;
     if(a.keys.length<2)continue;
     const n=a.keys.length,tt=Math.max(0,(now-a.t0)/1000/a.seg),i=Math.floor(tt)%n,k=ease(tt%1);
     const A=a.keys[i],B=a.keys[(i+1)%n],p={};for(const q in A)p[q]=A[q]+(B[q]-A[q])*k;a.draw(p);
@@ -1155,7 +1160,7 @@ function peekMode(){
 }
 
 /* ---------- state ---------- */
-const VERSION='1.5.0';
+const VERSION='1.5.1';
 const S=Object.assign({lang:'auto',interval:45,perDay:0,workHours:true,whStart:8,whEnd:17,sound:true,paused:false,nextAt:0},store.get('settings',{}));
 const save=()=>store.set('settings',S);
 let peeking=false,inCallWait=false,forcePeek=false;   // desktop: Flex is peeking / waiting for a call to end
@@ -1331,7 +1336,7 @@ function renderAbout(){const mail=`mailto:${CONTACT}?subject=${encodeURIComponen
   $('#abWel').onclick=()=>showWelcome();markLang($('#abLang'))}
 function renderLib(area){
   const fl=$('#filters');fl.innerHTML='';
-  AREAS.forEach(a=>{const b=document.createElement('button');b.className=a===area?'on':'';b.textContent=t('area')[a];b.onclick=()=>renderLib(a);fl.appendChild(b)});
+  AREAS.forEach(a=>{const b=document.createElement('button');b.className=a===area?'on':'';const n=a==='All'?EX.length:EX.filter(e=>e.area===a).length;b.innerHTML=`${t('area')[a]} <span class="cnt">${n}</span>`;b.onclick=()=>renderLib(a);fl.appendChild(b)});
   const g=$('#libGrid');g.innerHTML='';const list=EX.filter(e=>area==='All'||e.area===area);
   list.forEach(e=>{const c=document.createElement('button');c.className='ex';
     c.innerHTML=`<div class="exh"><span>FIG. ${e.no}</span><span>${t('sec',{s:e.secs})}</span></div>`;
