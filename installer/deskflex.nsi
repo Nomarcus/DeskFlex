@@ -43,9 +43,9 @@ VIAddVersionKey "LegalCopyright"  "© 2026 ${PUBLISHER}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Install DeskFlex"
-!define MUI_WELCOMEPAGE_TEXT "Blip reminds you to stand up and stretch during the workday, and shows you three short exercises.$\r$\n$\r$\nDeskFlex installs for your user only. No admin rights are needed, and nothing leaves your computer.$\r$\n$\r$\nClick Install to continue."
+!define MUI_WELCOMEPAGE_TEXT "Flex reminds you to stand up and stretch during the workday, and shows you three short exercises.$\r$\n$\r$\nDeskFlex installs for your user only. No admin rights are needed, and nothing leaves your computer.$\r$\n$\r$\nClick Install to continue."
 !define MUI_FINISHPAGE_TITLE "DeskFlex is installed"
-!define MUI_FINISHPAGE_TEXT "You will find DeskFlex in the Start menu. While it runs, Blip sits in the system tray next to the clock."
+!define MUI_FINISHPAGE_TEXT "You will find DeskFlex in the Start menu. While it runs, Flex sits in the system tray next to the clock."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\DeskFlex.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Start DeskFlex now"
 
@@ -73,7 +73,7 @@ Section "DeskFlex"
   SetOutPath "$INSTDIR"
   File "/oname=DeskFlex.exe" "${EXE}"
   WriteUninstaller "$INSTDIR\Uninstall DeskFlex.exe"
-  CreateShortcut "$SMPROGRAMS\DeskFlex.lnk" "$INSTDIR\DeskFlex.exe" "" "$INSTDIR\DeskFlex.exe" 0 SW_SHOWNORMAL "" "Movement breaks with Blip"
+  CreateShortcut "$SMPROGRAMS\DeskFlex.lnk" "$INSTDIR\DeskFlex.exe" "" "$INSTDIR\DeskFlex.exe" 0 SW_SHOWNORMAL "" "Movement breaks with Flex"
 
   ; Apps & features entry
   WriteRegStr   HKCU "${UNINST}" "DisplayName"          "${APP}"

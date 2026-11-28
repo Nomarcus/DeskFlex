@@ -1,6 +1,6 @@
-# DeskFlex – med Blip
+# DeskFlex – med Flex
 
-Pausapp för kontorsarbetare. Var 20–90:e minut säger maskoten **Blip** till att man ska resa sig, och sedan visar han tre korta övningar i helskärm. Produkten ägs av **MPAI – Marcus Petersson AI** och distribueras främst som Windows-app (installationsprogram + portabel exe).
+Pausapp för kontorsarbetare. Var 20–90:e minut säger maskoten **Flex** till att man ska resa sig, och sedan visar han tre korta övningar i helskärm. Produkten ägs av **MPAI – Marcus Petersson AI** och distribueras främst som Windows-app (installationsprogram + portabel exe).
 
 - Svara på **svenska**. Appens gränssnitt är på **engelska**.
 - Marcus är systemutvecklare. Var konkret och visa hellre än att förklara.
@@ -49,12 +49,18 @@ Första bygget hämtar Neutralino-binärer (~20 MB) till `desktop/bin/`. Bygget 
 - **Startsidan får plats på EN skärm utan skroll** (1440×900, 1280×720, 390×844, 375×667). Status och START BREAK ligger alltid högst upp.
 - **Övningsvyn är helskärm.** Figuren fyller ca 2/3 av ytan och texten står bredvid (under på mobil).
 - **Orange = den kroppsdel som jobbar**, streckad kontur = startläget och orange pilar = rörelsen.
-- **Man ska fatta direkt.** Första starten visar en välkomstskärm (`showWelcome()`, sparas som `df_welcomed`). Blips pratbubbla på startsidan säger alltid vad som händer härnäst. Skriv korta, konkreta texter på engelska.
+- **Man ska fatta direkt.** Första starten visar en välkomstskärm (`showWelcome()`, sparas som `df_welcomed`). Flex pratbubbla på startsidan säger alltid vad som händer härnäst. Skriv korta, konkreta texter på engelska.
 - **Tangentbord i helskärmsvyerna:** knappen med `data-enter` = Enter, `data-esc` = Esc och `data-space` = mellanslag. Ge nya vyer samma attribut.
 
-## Blip (maskoten)
+## Flex (maskoten)
 
-Tecknad gubbe med stort huvud (2D skala 1.24, 3D 1.28), en lockig hårtofs, stora ögon med glans, rosa kinder (`--cheek`), runda vantar och stora skor. Han ritas på två sätt:
+Tecknad men naturligt proportionerad gubbe: huvudet sitter fritt ovanför axlarna (2D skala 1.08, 23 px ovanför nacken; 3D skala 1.16), sluttande axlar, långa ben (2D lår 38, smalben 37), en lockig hårtofs, mörka ovala ögon med glans, ögonbryn, liten näsa och ett öppet leende. **Inga rosa kinder.** Runda vantar och stora skor.
+
+- I 3D ligger ansiktsdetaljerna exakt på huvudets sfär (`onS()`/`face()` i `rig()`), så att inget sjunker in eller svävar.
+- När `hi` innehåller `eyes` öppnas ögonen: vitt öga med orange iris, så att blickriktningen syns.
+- Rutnätsväggen i 3D står långt bak (z −4.5) och är svag, så att den inte stör figuren.
+
+Han ritas på två sätt:
 
 - **2D (SVG)**: `makeFig()` med `frontGeo()` för framifrån och `sideGeo()` för från sidan. Används i övningskorten och som reserv.
 - **3D (three.js r128)**: `r3()` → `rig()` med toon-shading och svarta konturer (inverted hull). Används i övningsvyn och snurrar på startsidan.
@@ -76,7 +82,7 @@ Varje övning finns på **två** ställen. Lägg till på båda:
 2. **`EX3[id]` (3D)**: `{keys, cam, arr}`
    - **3D-parametrar**: `hX` (nick, + = ner), `hY` (vrid), `hZ` (lutning, + = vänster), `tuck` (m), `sX` (+ framåt), `sY` (vrid bål), `sZ` (sidböj, + = vänster), `sh`/`shZ` (m), `laZ/raZ` (arm ut åt sidan, 90 = vågrät, 170 = upp, − = över kroppen), `laX/raX` (från hängande: + = framåt. När armen pekar uppåt: + = bakåt), `leX/reX` (armbåge), `leZ/reZ` (armbåge i armens plan), `lw/rw` (handled), `ltX/rtX` (lår fram), `ltZ/rtZ` (lår ut), `lkX/rkX` (knä), `lft/rft` (fot, + = tår upp), `rise` (tåhävning), `ex/ey`
    - `SEAT3` och `UP0` är färdiga baslägen.
-   - `cam`: `{t: ankare, d: avstånd i m, az: grader (0 = framifrån, ≈ −70 = från sidan så att Blip tittar åt höger som i 2D), el, o:[x,y,z]}`
+   - `cam`: `{t: ankare, d: avstånd i m, az: grader (0 = framifrån, ≈ −70 = från sidan så att Flex tittar åt höger som i 2D), el, o:[x,y,z]}`
    - Ankare: `head neck chest pelvis body knees lSh rSh lEl rEl lHand rHand lKnee rKnee lHeel rHeel`
    - `arr`: `{t:'arc', c: ankare, o, ax:'x'|'y'|'z', r, a:[från,till], both, at: nyckelindex}`. För `ax`: x → 0 = fram, 90 = upp; y → 0 = höger, 90 = fram; z → 0 = höger, 90 = upp. `{t:'line', c, o1, o2, both, at}`
    - **Svåra armställningar** (t.ex. händerna mot varandra): räkna fram vinklarna numeriskt. Överarmen = `Rx(−aX)·Rz(∓aZ)`, underarmen = `Rx(−eX)·Rz(∓eZ)` i överarmens ram. Längder: överarm 0.28, underarm 0.25, axel (±0.178, 0.418, 0) i bålens ram.
@@ -88,12 +94,17 @@ Varje övning finns på **två** ställen. Lägg till på båda:
 - Datum är **lokala** (`dayKey()`), inte UTC.
 - Appen poppar **aldrig** upp en paus direkt vid start eller efter viloläge. Ligger `nextAt` i det förflutna, eller har det gått mer än 5 minuter mellan två tick, startar ett nytt intervall.
 - Arbetstiderna (`whStart`/`whEnd`, mån–fre) styr både timern och tidkortets kolumner.
+- Två sorters schema: var `S.interval` minut (`S.perDay = 0`), eller `S.perDay` = 1–3 pauser per dag på fasta tider utspridda över arbetsdagen (`daySlots()`). 08–17 ger 1× = 14:00 och 2× = 11:00 + 14:00. `schedule()` utan argument väljer rätt, och `schedule(10)` skjuter upp 10 minuter.
+- Efter start eller viloläge körs `resync()`. En fast tid som missats med mindre än en timme kommer tillbaka om 5 minuter.
 
 ## Skrivbordsappen (Neutralino)
 
 `desktop.js` laddas före appskriptet och kopplar in sig via de här krokarna i `web/index.html`:
 `window.DF` (start/toggle/paused/status/toast), `DF_DESKTOP`, `DF_NOTIFY`, `DF_SHOW` (visa, maximera, överst), `DF_DONE` (pausen stängd: göm fönstret igen om det var gömt), `DF_AUTOSTART` (get/set, bara Windows), `DF_PERSIST` (backup av inställningar), `DF_THREE_URL` (lokal three.js), `DF_NO_SW`.
 
+- **Flex tittar fram (peek):** när det är dags och DeskFlex inte är aktivt fönster startar `DF_PEEK()` en andra process av samma exe med `--url=/index.html#peek` och `--window-*` (400×140, kantlös, inte i aktivitetsfältet, alltid överst, nere till höger). Den tar inte fokus. Svaret (`open`/`snooze`/`skip`) skrivs till storage-nyckeln `peekAction`, och huvudprocessen läser den när peek-processen avslutas (`spawnedProcess`). `index.html` i peek-läge visar bara `peekMode()`.
+- **Stör inte i möten:** används mikrofonen (Windows `CapabilityAccessManager\ConsentStore\microphone`, `LastUsedTimeStop = 0`) visas ingenting. Appen kollar igen efter 2 minuter.
+- Peek-processen måste ha `--window-use-saved-state=false` och egna min-mått. Annars tar den huvudfönstrets sparade storlek.
 - Stänger man fönstret göms det bara, och appen ligger kvar i systemfältet. Menyn visar status ("Next break at 14:35") och Open / Start a break now / Pause / Quit.
 - **En instans:** startar man appen igen visas den som redan körs, och den nya avslutas (hjärtslag i Neutralino storage).
 - Data (storage, WebView-data) ligger i användarens app-datamapp (`dataLocation`/`storageLocation: "system"`), aldrig bredvid exe-filen. Loggning är avstängd.
@@ -106,4 +117,4 @@ Varje övning finns på **två** ställen. Lägg till på båda:
 - Ingen skroll på startsidan i storlekarna ovan.
 - Nya eller ändrade övningar ser rätt ut i **både** 2D och 3D. Ta helst skärmdumpar med Playwright, och kolla särskilt riktningar och tecken.
 - Inga fel i konsolen.
-- Ändrar du `desktop.js`, konfigurationen eller installationsprogrammet ska du köra `npm run release` och se att allt byggs. Linux-exen kan startas med `xvfb-run` för att testa skalet.
+- Ändrar du `desktop.js`, konfigurationen eller installationsprogrammet ska du köra `npm run release` och se att allt byggs. Linux-exen kan startas i Xvfb för att testa skalet. `--test-peek` utlöser en paus direkt via peek-vägen, och med `xwininfo` och `xdotool` kan du se och klicka i fönstren.

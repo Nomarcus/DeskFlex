@@ -1,6 +1,6 @@
-# DeskFlex – med Blip
+# DeskFlex – med Flex
 
-Pausappen från **MPAI**. Blip säger till när det är dags att resa sig och visar tre korta övningar i 2D och 3D. Allt körs lokalt och ingen data lämnar datorn.
+Pausappen från **MPAI**. Flex säger till när det är dags att resa sig och visar tre korta övningar i 2D och 3D. Allt körs lokalt och ingen data lämnar datorn.
 
 ## Testa och ladda ner
 
@@ -14,7 +14,7 @@ Releasen innehåller:
 - `DeskFlex-Setup-x.y.z.exe`: rekommenderas. Installerar för din användare utan adminrättigheter, lägger DeskFlex i Start-menyn och kan avinstalleras under *Inställningar → Appar*.
 - `DeskFlex.exe`: portabel version, en fil som startas direkt utan installation.
 
-Första gången visar Blip en välkomstskärm. Där väljer du hur ofta du vill bli påmind och om appen ska starta med Windows. Sedan ligger DeskFlex i systemfältet vid klockan.
+Första gången visar Flex en välkomstskärm. Där väljer du hur ofta du vill bli påmind (var 20–60:e minut, eller 1–3 gånger per dag på fasta tider) och om appen ska starta med Windows. Sedan ligger DeskFlex i systemfältet vid klockan. När det är dags tittar Flex diskret fram i hörnet av skärmen (Open / Snooze). Under samtal och möten väntar han.
 
 ## Utveckla
 
@@ -27,7 +27,7 @@ claude
 Prova till exempel:
 - `/ny-ovning Hip circles, standing, for the lower back`
 - `/bygg-exe`
-- "Gör Blips hårtofs större"
+- "Gör Flex hårtofs större"
 
 ## Kommandon
 

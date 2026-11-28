@@ -1,5 +1,5 @@
 ---
-description: Lägg till en ny övning (2D + 3D) för Blip
+description: Lägg till en ny övning (2D + 3D) för Flex
 argument-hint: [övningens namn och vad den tränar]
 ---
 

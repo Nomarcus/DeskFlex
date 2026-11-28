@@ -24,10 +24,13 @@ Pushar du utan ny version byggs allt ändå, och filerna sparas som en artefakt 
 
 - [ ] Installationsprogrammet startar och installerar utan att fråga efter adminrättigheter.
 - [ ] Välkomstskärmen visas. "Got it" startar nedräkningen.
-- [ ] Blip ligger i systemfältet. Menyn visar "Next break at …".
+- [ ] Flex ligger i systemfältet. Menyn visar "Next break at …".
 - [ ] När man stänger fönstret göms det bara, och en avisering säger att appen fortfarande körs.
 - [ ] Startar man appen en gång till visas fönstret igen. Det får inte bli två ikoner i systemfältet.
-- [ ] Sätt intervallet till 20 min: pausen poppar upp och fönstret göms igen efter "Back to work".
+- [ ] Sätt intervallet till 20 min och jobba i ett annat fönster. Flex ska titta fram nere till höger utan att ta fokus (du kan fortsätta skriva), och han ska inte synas i aktivitetsfältet.
+- [ ] **Snooze** stänger rutan. **Open** öppnar pausen, och fönstret göms igen efter "Back to work".
+- [ ] Under ett Teams-samtal ska Flex inte visa sig. Efter samtalet kommer han inom 2 minuter.
+- [ ] "2×/day" ger pauser kl. 11:00 och 14:00 (med arbetstid 08–17).
 - [ ] "Start with Windows": logga ut och in igen. Appen ska starta dold i systemfältet.
 - [ ] Avinstallera under *Inställningar → Appar*. Autostarten ska försvinna.
 

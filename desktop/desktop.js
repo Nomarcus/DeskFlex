@@ -1,8 +1,10 @@
 /* DeskFlex desktop shell (Neutralino). Loaded before the main app script.
    - one instance only: a second start just brings the running one to the front
    - lives in the system tray; closing the window only hides it
-   - pops the window up when a break is due, and hides it again afterwards
-     if it was hidden before
+   - when a break is due and you are busy elsewhere, Flex peeks out of a small
+     borderless window in the corner (Open / Snooze / Skip). It never takes focus,
+     and it waits while the microphone is in use (Teams, Zoom … calls)
+   - "Open" brings the window up; afterwards it hides again if it was hidden before
    - "Start with Windows" (per-user HKCU\...\Run, no admin rights)
    - backs up settings/stats with Neutralino storage (in the user's app-data folder) */
 (function () {
@@ -13,9 +15,34 @@
   Neutralino.init();
 
   const isWin = (window.NL_OS || '') === 'Windows';
-  const hiddenStart = (window.NL_ARGS || []).includes('--hidden');
+  const ARGS = window.NL_ARGS || [];
+  const hiddenStart = ARGS.includes('--hidden');
   const ready = new Promise((res) => Neutralino.events.on('ready', res));
   const quiet = (p) => (p && p.catch ? p.catch(() => {}) : p);
+  const exePath = () => {
+    let p = ARGS[0] || '';
+    if (!/^([a-zA-Z]:)?[\\/]/.test(p)) p = (window.NL_PATH || '.') + '/' + p.replace(/^\.[\\/]/, '');
+    return isWin ? p.replace(/\//g, '\\') : p;
+  };
+
+  /* ---------- the peek window (a second process of this exe, see DF_PEEK below) ---------- */
+  if (/#peek/.test(location.href)) {
+    window.DF_PEEKMODE = true;
+    window.DF_PEEK_ACT = async (a) => {
+      await quiet(Neutralino.storage.setData('peekAction', JSON.stringify({ a, t: Date.now() })));
+      quiet(Neutralino.app.exit());
+    };
+    Neutralino.events.on('ready', async () => {
+      try {   // bottom-right corner, above the taskbar
+        const d = (await Neutralino.computer.getDisplays())[0];
+        const sz = await Neutralino.window.getSize();
+        const k = (d.dpi || 96) / 96;
+        await Neutralino.window.move(Math.round(d.resolution.width - sz.width - 18 * k), Math.round(d.resolution.height - sz.height - 64 * k));
+      } catch (e) {}
+      quiet(Neutralino.window.show());
+    });
+    return;
+  }
 
   /* ---------- settings backup ---------- */
   const KEYS = ['settings', 'stats', 'welcomed'];
@@ -95,11 +122,6 @@
   /* ---------- start with Windows (HKCU, no admin) ---------- */
   if (isWin) {
     const KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
-    const exePath = () => {
-      let p = (window.NL_ARGS || [])[0] || '';
-      if (!/^[a-zA-Z]:[\\/]/.test(p)) p = (window.NL_PATH || '') + '/' + p.replace(/^\.[\\/]/, '');
-      return p.replace(/\//g, '\\');
-    };
     window.DF_AUTOSTART = {
       async get() {
         await ready;
@@ -114,6 +136,37 @@
       },
     };
   }
+
+  /* ---------- Flex peeks out: discreet break reminder ---------- */
+  // Is the microphone in use right now (a call or a meeting)? Windows records this per app.
+  async function inCall() {
+    if (!isWin) return false;
+    try {
+      const r = await Neutralino.os.execCommand('reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone" /s /v LastUsedTimeStop');
+      return /LastUsedTimeStop\s+REG_QWORD\s+0x0(?![0-9a-f])/i.test(r.stdOut || '');
+    } catch (e) { return false; }
+  }
+  let peek = null, closingPeek = false;
+  // Returns 'shown' | 'busy' (in a call, try later) | 'failed'
+  window.DF_PEEK = async () => {
+    if (peek) return 'shown';
+    if (await inCall()) return 'busy';
+    await quiet(Neutralino.storage.setData('peekAction', ''));
+    try {
+      peek = await Neutralino.os.spawnProcess(`"${exePath()}" --url=/index.html#peek --window-title=DeskFlex --window-width=400 --window-height=140 --window-min-width=300 --window-min-height=100 ` +
+        '--window-borderless=true --window-skip-taskbar=true --window-always-on-top=true --window-resizable=false --window-hidden=true --window-center=false --window-use-saved-state=false');
+      return 'shown';
+    } catch (e) { peek = null; return 'failed'; }
+  };
+  window.DF_PEEK_CLOSE = () => { if (peek) { closingPeek = true; quiet(Neutralino.os.updateSpawnedProcess(peek.id, 'exit')); } };
+  Neutralino.events.on('spawnedProcess', async (ev) => {
+    if (!peek || ev.detail.id !== peek.id || ev.detail.action !== 'exit') return;
+    peek = null;
+    if (closingPeek) { closingPeek = false; return; }
+    let a = 'gone';
+    try { const r = JSON.parse(await Neutralino.storage.getData('peekAction')); if (r && r.a) a = r.a; } catch (e) {}
+    if (window.DF && window.DF.peekAction) window.DF.peekAction(a);
+  });
 
   /* ---------- tray ---------- */
   let trayKey = '';
@@ -147,19 +200,20 @@
     setInterval(tray, 15000);
     const tb = document.querySelector('#toggleBtn');
     if (tb) tb.addEventListener('click', () => setTimeout(tray, 50));
+    if (ARGS.includes('--test-peek')) setTimeout(() => window.DF && window.DF.dueNow && window.DF.dueNow(true), 1500);
   });
   Neutralino.events.on('trayMenuItemClicked', async (ev) => {
     const id = ev.detail.id;
     if (id === 'open') openWindow();
     if (id === 'break') { await window.DF_SHOW(); autoShown = false; window.DF && window.DF.start(); }
     if (id === 'pause') { window.DF && window.DF.toggle(); tray(); }
-    if (id === 'quit') { window.DF_PERSIST(); setTimeout(() => Neutralino.app.exit(), 450); }
+    if (id === 'quit') { window.DF_PEEK_CLOSE(); window.DF_PERSIST(); setTimeout(() => Neutralino.app.exit(), 450); }
   });
   Neutralino.events.on('windowClose', async () => {
     await quiet(Neutralino.window.hide());
     if (!hintShown) {
       hintShown = true;
-      window.DF_NOTIFY('DeskFlex is still running', 'Blip is in the system tray and will tell you when it is time to move.');
+      window.DF_NOTIFY('DeskFlex is still running', 'Flex is in the system tray and will tell you when it is time to move.');
     }
   });
 })();

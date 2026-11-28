@@ -1,7 +1,7 @@
 {
   "name": "DeskFlex",
   "short_name": "DeskFlex",
-  "description": "Blip reminds you to stand up and stretch during the workday.",
+  "description": "Flex reminds you to stand up and stretch during the workday.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
