@@ -19,7 +19,14 @@ scripts/sign.mjs        Kodsignering (gör inget om inget certifikat är satt)
 scripts/set-version.mjs Sätter versionen på alla ställen
 .github/workflows/release.yml    CI: bygger allt, och publicerar en release vid tagg v*
 PUBLICERA.md            Hur man släpper en ny version och signerar
+index.html, .nojekyll   GitHub Pages (main, root) → skickar vidare till web/
 ```
+
+## Git
+
+- Allt läggs direkt på **`main`**. Marcus vill inte ha grenar eller PR:er.
+- Webbversionen publiceras automatiskt på https://nomarcus.github.io/deskflex/ när `main` pushas.
+- Ny Windows-release: `npm run set-version -- x.y.z`, commit, `git tag vx.y.z`, push med `--tags`. Då bygger GitHub Actions och publicerar på https://github.com/nomarcus/deskflex/releases/latest.
 
 ## Kommandon
 

@@ -45,6 +45,10 @@ jobs:
           DESKFLEX_PFX_PASSWORD: ${{ secrets.DESKFLEX_PFX_PASSWORD }}
         run: npm run release
 
+      - name: Stable file names for "latest" download links
+        working-directory: dist
+        run: cp DeskFlex-Setup-*.exe DeskFlex-Setup.exe
+
       - name: Checksums
         working-directory: dist
         run: sha256sum DeskFlex* > SHA256SUMS.txt && cat SHA256SUMS.txt
@@ -62,6 +66,7 @@ jobs:
           generate_release_notes: true
           files: |
             dist/DeskFlex-Setup-*.exe
+            dist/DeskFlex-Setup.exe
             dist/DeskFlex.exe
             dist/DeskFlex-mac-arm64
             dist/DeskFlex-mac-x64

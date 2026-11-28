@@ -2,9 +2,14 @@
 
 Pausappen från **MPAI**. Blip säger till när det är dags att resa sig och visar tre korta övningar i 2D och 3D. Allt körs lokalt och ingen data lämnar datorn.
 
-## Ladda ner (för användare)
+## Testa och ladda ner
 
-Hämta den senaste versionen under **Releases** på GitHub:
+- **Webbversionen:** https://nomarcus.github.io/deskflex/
+- **Windows (installationsprogram):** https://github.com/nomarcus/deskflex/releases/latest/download/DeskFlex-Setup.exe
+- **Windows (portabel exe):** https://github.com/nomarcus/deskflex/releases/latest/download/DeskFlex.exe
+- **Alla filer och versioner:** https://github.com/nomarcus/deskflex/releases
+
+Releasen innehåller:
 
 - `DeskFlex-Setup-x.y.z.exe`: rekommenderas. Installerar för din användare utan adminrättigheter, lägger DeskFlex i Start-menyn och kan avinstalleras under *Inställningar → Appar*.
 - `DeskFlex.exe`: portabel version, en fil som startas direkt utan installation.

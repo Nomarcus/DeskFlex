@@ -42,6 +42,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .tabs button{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:10px 18px 9px;background:var(--tab);color:var(--ink);
   border:1.5px solid var(--ink);border-bottom:0;border-radius:9px 9px 0 0;margin-bottom:-1.5px}
 .tabs button.on{background:var(--card);padding-bottom:10.5px}
+.getapp{align-self:center;margin-right:14px;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--deskink);text-decoration:none;border-bottom:1.5px solid var(--hi);padding-bottom:2px}
+.getapp:hover{color:var(--hi)}
+@media (max-width:860px){.getapp{display:none}}
 .sheet-main{background:var(--card);border:1.5px solid var(--ink);outline:1px solid var(--ink);outline-offset:-9px;padding:30px 30px 34px;position:relative}
 @media (max-width:640px){.sheet-main{padding:22px 18px 26px;outline-offset:-6px}}
 
@@ -250,6 +253,7 @@ button:focus-visible,select:focus-visible{outline:2.5px solid var(--hi);outline-
       <div><div class="word">DESKFLEX</div><span class="dymo">Movement breaks</span></div>
     </div>
     <nav class="tabs">
+      <a class="getapp" id="getApp" href="https://github.com/nomarcus/deskflex/releases/latest/download/DeskFlex-Setup.exe">Get the Windows app ↓</a>
       <button data-tab="home" class="on">Timer</button>
       <button data-tab="lib">Exercises</button>
     </nav>
@@ -1044,6 +1048,7 @@ function showWelcome(){openOv();
      <div class="opts"><div class="field"><small>Remind me every</small><div class="seg" id="wInt"></div></div>
       ${AS?'<div class="field"><small>Start with Windows</small><button class="rock on" id="wAs"><span>ON</span><span>OFF</span></button></div>':''}</div>
      <div class="btns" style="margin-top:22px"><button class="btn go" id="wGo" data-enter data-esc>Got it · start</button><button class="btn" id="wTry">Try a break now</button></div>
+     ${window.DF_DESKTOP?'':'<div class="kbd" style="display:block">Want it on your PC? <a href="https://github.com/nomarcus/deskflex/releases/latest/download/DeskFlex-Setup.exe" style="color:var(--ink)">Download DeskFlex for Windows</a></div>'}
     </div></div></div>`;
   animate($('#wfig'),{frame:'full',seg:.55,hi:['torso'],keys:[{ra:150,rb:-30},{ra:150,rb:25}]});
   intSeg($('#wInt'));
@@ -1067,6 +1072,7 @@ function toast(t){const n=$('#toast');$('#toastTxt').textContent=t;n.classList.a
 if(!S.nextAt||S.nextAt<Date.now()||S.nextAt-Date.now()>S.interval*60000)schedule();
 if(canSW)navigator.serviceWorker.addEventListener?.('message',ev=>{if(ev.data==='start-break')startRoutine()});
 renderSeg();renderWH();renderNotif();renderTC();render();
+if(window.DF_DESKTOP)$('#getApp').remove();
 window.DF={start:()=>{if(!breakOpen||!sheet.querySelector('#eNext'))startRoutine()},toggle:()=>$('#toggleBtn').click(),paused:()=>!!S.paused,status:statusText,toast:t=>toast(t)};
 animate($('#turn2d'),{frame:'full',seg:.55,hi:['torso'],keys:[{ra:150,rb:-30},{ra:150,rb:25}]});
 function mountHero(){const R=r3();if(!R)return;const s=R.Stage($('#turn'),HERO3,{def:HERO3,turntable:true});if(s)$('#turn2d').style.display='none'}
