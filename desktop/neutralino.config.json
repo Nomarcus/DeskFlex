@@ -1,0 +1,45 @@
+{
+  "applicationId": "se.mpai.deskflex",
+  "applicationName": "DeskFlex",
+  "author": "MPAI – Marcus Petersson AI",
+  "description": "DeskFlex – Office Movement Card",
+  "copyright": "© 2026 MPAI – Marcus Petersson AI",
+  "version": "1.1.0",
+  "defaultMode": "window",
+  "documentRoot": "/resources/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "tokenSecurity": "one-time",
+  "injectGlobals": true,
+  "injectClientLibrary": false,
+  "nativeAllowList": [
+    "app.*",
+    "os.*",
+    "window.*",
+    "events.*",
+    "storage.*"
+  ],
+  "modes": {
+    "window": {
+      "title": "DeskFlex",
+      "width": 1180,
+      "height": 820,
+      "minWidth": 380,
+      "minHeight": 600,
+      "center": true,
+      "resizable": true,
+      "exitProcessOnClose": false,
+      "enableInspector": false,
+      "icon": "/resources/icons/app.png"
+    }
+  },
+  "cli": {
+    "binaryName": "deskflex",
+    "resourcesPath": "/resources/",
+    "extensionsPath": "/extensions/",
+    "clientLibrary": "/resources/js/neutralino.js",
+    "binaryVersion": "6.4.0",
+    "clientVersion": "6.4.0"
+  }
+}

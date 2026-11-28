@@ -1,0 +1,10 @@
+node_modules/
+dist/
+desktop/bin/
+desktop/dist/
+desktop/resources/
+desktop/vendor/
+desktop/.tmp/
+desktop/.storage/
+desktop/neutralinojs.log
+.DS_Store
