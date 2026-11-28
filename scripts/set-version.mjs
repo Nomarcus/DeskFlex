@@ -14,7 +14,7 @@ const json = (s) => s.replace(/("version":\s*")[^"]+(")/, `$1${v}$2`);
 edit('package.json', json);
 edit('desktop/neutralino.config.json', json);
 edit('web/index.html', (s) => s.replace(/const VERSION='[^']+'/, `const VERSION='${v}'`));
-edit('web/sw.js', (s) => s.replace(/deskflex-v[\w.]+/, `deskflex-${v}`));
+edit('web/sw.js', (s) => s.replace(/deskflex-v?[\w.]+(?=')/, `deskflex-${v}`));
 execSync('npm install --package-lock-only --ignore-scripts --no-audit --no-fund', { cwd: ROOT, stdio: 'ignore' });
 console.log('  package-lock.json');
 console.log('Version ' + v);
