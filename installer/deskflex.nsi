@@ -100,6 +100,9 @@ Section "DeskFlex"
   WriteRegStr   HKCU "${UNINST}" "InstallLocation"      "$INSTDIR"
   WriteRegStr   HKCU "${UNINST}" "UninstallString"      '"$INSTDIR\Uninstall DeskFlex.exe"'
   WriteRegStr   HKCU "${UNINST}" "QuietUninstallString" '"$INSTDIR\Uninstall DeskFlex.exe" /S'
+  WriteRegStr   HKCU "${UNINST}" "Contact"              "marcus.mpai@gmail.com"
+  WriteRegStr   HKCU "${UNINST}" "HelpLink"             "mailto:marcus.mpai@gmail.com"
+  WriteRegStr   HKCU "${UNINST}" "URLInfoAbout"         "https://nomarcus.github.io/DeskFlex/"
   WriteRegDWORD HKCU "${UNINST}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINST}" "NoRepair" 1
   WriteRegDWORD HKCU "${UNINST}" "EstimatedSize" 4200

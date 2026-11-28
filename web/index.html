@@ -39,13 +39,14 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 
 /* ---------- folder ---------- */
 .tabs{display:flex;gap:4px;padding-left:18px;position:relative;z-index:2}
-.tabs button{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:10px 18px 9px;background:var(--tab);color:var(--ink);
+.tabs button[data-tab]{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:10px 18px 9px;background:var(--tab);color:var(--ink);
   border:1.5px solid var(--ink);border-bottom:0;border-radius:9px 9px 0 0;margin-bottom:-1.5px}
-.tabs button.on{background:var(--card);padding-bottom:10.5px}
+.tabs button[data-tab].on{background:var(--card);padding-bottom:10.5px}
 .lang{align-self:center;display:inline-flex;border:1.5px solid var(--deskink);margin-right:12px}
 .lang button{font:600 10px var(--mono);letter-spacing:.1em;padding:3px 7px;color:var(--deskink)}
 .lang button.on{background:var(--deskink);color:var(--desk)}
 @media (max-width:860px){.lang{margin-right:6px}.lang button{padding:3px 5px}}
+@media (max-width:520px){.tabs button[data-tab]{padding:8px 6px 7px;letter-spacing:.03em}.top .lang{display:none}.word{font-size:22px!important}.brand{gap:8px}.brand svg{width:30px!important;height:30px!important}.tabs{gap:2px}}
 .getapp{align-self:center;margin-right:14px;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--deskink);text-decoration:none;border-bottom:1.5px solid var(--hi);padding-bottom:2px}
 .getapp:hover{color:var(--hi)}
 @media (max-width:860px){.getapp{display:none}}
@@ -206,11 +207,23 @@ html,body{height:100%}
 .sel{font:600 12px var(--mono);color:var(--ink);background:var(--fill);border:1.5px solid var(--ink);border-radius:0;padding:5px 6px;cursor:pointer}
 .ntxt{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .s-lib .seg{margin-bottom:4px}
+.s-about{grid-area:lib;min-height:0;overflow:auto}
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:34px;padding-top:6px}
+.about h2{font:900 clamp(34px,4.4vw,58px)/.9 var(--cond);font-stretch:62%;text-transform:uppercase;margin:4px 0 12px}
+.about p{margin:0 0 14px;font-size:16px;max-width:52ch}
+.ab-list{list-style:none;padding:0;margin:0}
+.ab-list li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:7px 0;border-top:1px dashed rgba(25,28,34,.35);font-size:15px}
+.ab-list li::before{content:"";width:10px;height:10px;background:var(--hi);margin-top:6px}
+.ab-side{border:1.5px solid var(--ink);padding:16px 18px;align-self:start;background:var(--fill)}
+.ab-mail{display:inline-block;font:600 13px var(--mono);letter-spacing:.04em;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--hi);margin:2px 0 14px;word-break:break-all}
+.ab-mail:hover{color:var(--hi)}
+.ab-meta{font:400 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:14px;line-height:1.7}
+@media (max-width:860px){.about{grid-template-columns:1fr;gap:16px}.about h2{font-size:34px}}
 .s-lib .lib{margin-top:14px}
 @media (max-width:860px){
   .desk{padding:10px 10px 10px}
   .word{font-size:26px}.brand svg{width:36px;height:36px}.dymo{font-size:9px;padding:3px 7px 2px}
-  .tabs button{padding:8px 11px 7px;font-size:10.5px;letter-spacing:.1em}.tabs button.on{padding-bottom:8.5px}
+  .tabs button[data-tab]{padding:8px 9px 7px;font-size:10px;letter-spacing:.08em}.tabs button[data-tab].on{padding-bottom:8.5px}
   .dash{padding:16px 16px 18px;gap:12px 14px;grid-template-columns:minmax(0,1fr) 108px;grid-template-rows:auto auto minmax(0,1fr);
     grid-template-areas:"stat turn" "btns btns" "left left"}
   .dash.lib-mode{grid-template-columns:1fr;grid-template-areas:"stat" "btns" "lib";grid-template-rows:auto auto 1fr}
@@ -284,6 +297,7 @@ html.pk-out .pk{opacity:0}
       <span class="lang" id="langSw" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="sv">SV</button></span>
       <button data-tab="home" class="on" data-t="tabTimer">Timer</button>
       <button data-tab="lib" data-t="tabEx">Exercises</button>
+      <button data-tab="about" data-t="tabAbout">About</button>
     </nav>
   </header>
 
@@ -313,6 +327,7 @@ html.pk-out .pk{opacity:0}
     </div>
     <div class="turn s-turn home-only" id="turn"><div class="bubble" id="bubble"><b data-t="hi">Hi, I'm Flex.</b> <span id="bubTxt"></span></div><svg id="turn2d" style="width:100%;height:100%;display:block"></svg></div>
 
+    <section id="about" class="s-about hide"></section>
     <section id="lib" class="s-lib hide">
       <div class="seg" id="filters"></div>
       <div class="lib" id="libGrid"></div>
@@ -365,6 +380,10 @@ const L={
   gotIt:'Got it · start',tryNow:'Try a break now',wantPc:'Want it on your PC?',dlWin:'Download DeskFlex for Windows',
   pkAria:'Time for a break',pkSkip:'Skip this break',pkTitle:'Time for a short break.',pkText:'Stand up and stretch. About 90 seconds.',open:'Open',snz10:'Snooze 10 min',
   trOpen:'Open DeskFlex',trBreak:'Start a break now',trPause:'Pause reminders',trResume:'Resume reminders',trQuit:'Quit DeskFlex',
+  tabAbout:'About',abTitle:'About DeskFlex',abText:'DeskFlex reminds you to get up from your desk and shows short exercises for your neck, shoulders, back, arms, legs and eyes. Flex shows you how.',
+  abPoints:['Everything stays on your computer. No account, no tracking.','{n} exercises in 2D and 3D. You get different ones each time.','Works offline.','Keyboard in a break: Enter = next, Space = pause, Esc = stop.'],
+  abContact:'Contact',abContactText:'Questions, ideas or found a bug? Write to Marcus.',abSubject:'DeskFlex feedback',abMadeBy:'Made by MPAI – Marcus Petersson AI',
+  abWelcome:'Show the welcome screen again',abDownload:'Download for Windows',abVersion:'Version {v}',
   stillTitle:'DeskFlex is still running',stillBody:'Flex is in the system tray and will tell you when it is time to move.'},
  sv:{dymo:'Rörelsepauser',getApp:'Hämta Windows-appen ↓',tabTimer:'Timer',tabEx:'Övningar',startBreak:'▶ Starta paus',today:'I dag',breaks:'pauser',min:'min',
   streak:'dagar i rad',remind:'Påminn mig',workHours:'Bara under arbetstid',monFri:'Mån–fre',sound:'Ljud',notifs:'Aviseringar',allow:'Tillåt',autostart:'Starta med Windows',
@@ -396,6 +415,10 @@ const L={
   gotIt:'Uppfattat · starta',tryNow:'Testa en paus nu',wantPc:'Vill du ha den på datorn?',dlWin:'Ladda ner DeskFlex för Windows',
   pkAria:'Dags för en paus',pkSkip:'Hoppa över pausen',pkTitle:'Dags för en kort paus.',pkText:'Res dig och sträck på dig. Ungefär 90 sekunder.',open:'Öppna',snz10:'Skjut upp 10 min',
   trOpen:'Öppna DeskFlex',trBreak:'Starta en paus nu',trPause:'Pausa påminnelser',trResume:'Återuppta påminnelser',trQuit:'Avsluta DeskFlex',
+  tabAbout:'Om',abTitle:'Om DeskFlex',abText:'DeskFlex påminner dig om att resa dig från skrivbordet och visar korta övningar för nacke, axlar, rygg, armar, ben och ögon. Flex visar hur.',
+  abPoints:['Allt stannar på din dator. Inget konto, ingen spårning.','{n} övningar i 2D och 3D. Du får olika varje gång.','Fungerar utan internet.','Tangentbord under en paus: Enter = nästa, Mellanslag = paus, Esc = stopp.'],
+  abContact:'Kontakt',abContactText:'Frågor, idéer eller hittat en bugg? Skriv till Marcus.',abSubject:'Feedback om DeskFlex',abMadeBy:'Gjord av MPAI – Marcus Petersson AI',
+  abWelcome:'Visa välkomstskärmen igen',abDownload:'Ladda ner för Windows',abVersion:'Version {v}',
   stillTitle:'DeskFlex körs fortfarande',stillBody:'Flex finns i systemfältet och säger till när det är dags att röra på sig.'}
 };
 // 'auto' follows the computer: Swedish if the system language is Swedish, otherwise English.
@@ -739,6 +762,67 @@ const EX=[
   arrows:[{t:'line',p:[66,104,66,78],both:1},{t:'line',p:[134,104,134,78],both:1}],
   steps:['Breathe in through your nose for 4 seconds.','Hold for 4. Breathe out slowly for 4. Hold for 4.','Follow the figure for two rounds. It resets a stressed brain.'],
   sv:['Fyrkantsandning',['Andas in genom näsan i 4 sekunder.','Håll i 4. Andas ut långsamt i 4. Håll i 4.','Följ figuren i två varv. Det lugnar en stressad hjärna.']]},
+ // ---------- more variety (v1.5) ----------
+ {id:'neck-diag',name:'Diagonal neck stretch',area:'Neck',seated:1,frame:'head',hi:['neck'],secs:30,seg:1.6,
+  keys:[{},{turn:.5,nod:.9,tilt:12},{turn:.5,nod:.9,tilt:12},{},{turn:-.5,nod:.9,tilt:-12},{turn:-.5,nod:.9,tilt:-12}],arrows:[{t:'arc',c:[100,74],r:46,a:[-125,-55],both:1}],
+  steps:['Sit tall. Turn your head halfway to one side.','Lower your nose toward that armpit until you feel the back of your neck.','Hold 10 seconds, then do the other side.'],
+  sv:['Diagonal nackstretch',['Sitt rakt. Vrid huvudet halvvägs åt ena sidan.','Sänk näsan mot armhålan tills det stretchar i nacken.','Håll 10 sekunder och gör sedan andra sidan.']]},
+ {id:'neck-press',name:'Forehead press',area:'Neck',seated:1,frame:'upper',hi:['neck'],secs:30,seg:1.2,
+  keys:[{},{ra:174,rb:53},{ra:174,rb:53,nod:.25},{ra:174,rb:53,nod:.25},{ra:174,rb:53}],arrows:[{t:'line',p:[100,16,100,30]}],
+  steps:['Place your palm on your forehead.','Press your head gently into your hand. The hand pushes back, so nothing moves.','Hold 5 seconds and relax. Repeat 5 times.'],
+  sv:['Tryck mot pannan',['Lägg handflatan mot pannan.','Tryck försiktigt huvudet mot handen. Handen trycker emot, så ingenting rör sig.','Håll 5 sekunder och slappna av. Gör 5 gånger.']]},
+ {id:'goalpost',name:'Goalpost arms',area:'Shoulders',seated:1,frame:'upper',hi:['shoulders'],secs:30,seg:1.3,
+  keys:[{la:90,lb:90,ra:90,rb:90},{la:165,lb:10,ra:165,rb:10},{la:90,lb:90,ra:90,rb:90}],arrows:[{t:'line',p:[48,74,48,40],both:1},{t:'line',p:[152,74,152,40],both:1}],
+  steps:['Lift your arms to a goalpost: elbows at shoulder height, hands up.','Slide your arms up overhead without shrugging.','Lower back to the goalpost. 10 slow reps.'],
+  sv:['Målstolpsarmar',['Lyft armarna till en målstolpe: armbågarna i axelhöjd, händerna uppåt.','För armarna upp över huvudet utan att dra upp axlarna.','Sänk tillbaka till målstolpen. 10 långsamma repetitioner.']]},
+ {id:'hands-behind',name:'Hands behind your back',area:'Shoulders',view:'side',frame:'upper',hi:['shoulders'],secs:30,seg:1.5,
+  keys:[{a:0,b:20},{a:-45,b:0,lean:-4},{a:-45,b:0,lean:-4},{a:0,b:20}],arrows:[{t:'arc',c:[93,87],r:30,a:[96,150]}],
+  steps:['Sit near the front of your chair.','Reach both hands behind you and clasp them, or hold the chair back.','Lift your chest and draw your shoulders back. Hold 15 seconds.'],
+  sv:['Händerna bakom ryggen',['Sitt längst fram på stolen.','Sträck båda händerna bakåt och knäpp dem, eller håll i stolsryggen.','Lyft bröstet och dra axlarna bakåt. Håll 15 sekunder.']]},
+ {id:'seated-side',name:'Seated side stretch',area:'Back',seated:1,frame:'full',hi:['torso'],secs:30,seg:1.6,
+  keys:[{},{ra:170,rb:10,lean:-14},{ra:170,rb:10,lean:-14},{},{la:170,lb:10,lean:14},{la:170,lb:10,lean:14}],arrows:[{t:'arc',c:[100,118],r:100,a:[-112,-68],both:1}],
+  steps:['Sit tall with both feet on the floor.','Lift one arm overhead and lean gently to the other side.','Hold 10 seconds and breathe into your side. Switch.'],
+  sv:['Sidostretch sittande',['Sitt rakt med båda fötterna i golvet.','Lyft ena armen över huvudet och luta dig mjukt åt andra sidan.','Håll 10 sekunder och andas in i sidan. Byt.']]},
+ {id:'hip-circles',name:'Hip circles',area:'Back',frame:'full',hi:['torso'],secs:30,seg:.9,
+  keys:[{la:35,lb:-70,ra:35,rb:-70,lean:-7},{la:35,lb:-70,ra:35,rb:-70},{la:35,lb:-70,ra:35,rb:-70,lean:7},{la:35,lb:-70,ra:35,rb:-70}],arrows:[{t:'ell',c:[100,124],rx:34,ry:8,a:[-160,170]}],
+  steps:['Stand with your feet hip-width apart, hands on your hips.','Draw slow, big circles with your hips.','5 circles one way, then 5 the other way.'],
+  sv:['Höftcirklar',['Stå med fötterna höftbrett isär och händerna på höfterna.','Rita långsamma, stora cirklar med höfterna.','5 varv åt ena hållet, sedan 5 åt andra.']]},
+ {id:'standing-twist',name:'Standing twist',area:'Back',frame:'full',hi:['torso'],secs:30,seg:1.1,
+  keys:[{turn:-1,la:40,lb:-60,ra:30,rb:10},{turn:1,ra:40,rb:-60,la:30,lb:10}],arrows:[{t:'ell',c:[100,74],rx:36,ry:7,a:[165,15],both:1}],
+  steps:['Stand with your feet hip-width apart.','Let your arms hang loose and turn your upper body from side to side.','Let the arms swing along. Keep the hips facing forward. 20 turns.'],
+  sv:['Stående vridning',['Stå med fötterna höftbrett isär.','Låt armarna hänga löst och vrid överkroppen från sida till sida.','Låt armarna svänga med. Höfterna pekar framåt. 20 vridningar.']]},
+ {id:'upper-back',name:'Upper back stretch',area:'Back',view:'side',frame:'upper',hi:['torso'],secs:30,seg:1.6,
+  keys:[{},{a:88,b:0,lean:14,nod:22},{a:88,b:0,lean:14,nod:22},{}],arrows:[{t:'arc',c:[95,124],r:58,a:[-122,-96]}],
+  steps:['Clasp your hands and push them straight out in front of you.','Round your upper back and drop your chin. Feel the stretch between the shoulder blades.','Hold 15 seconds, then sit tall again.'],
+  sv:['Övre ryggen',['Knäpp händerna och skjut dem rakt fram.','Runda övre ryggen och sänk hakan. Känn stretchen mellan skulderbladen.','Håll 15 sekunder och sitt sedan rakt igen.']]},
+ {id:'ladder',name:'Climb the ladder',area:'Arms',frame:'full',hi:['arms','shoulders'],secs:30,seg:.7,
+  keys:[{la:175,ra:120,rb:40,rise:2},{ra:175,la:120,lb:40,rise:2}],arrows:[{t:'line',p:[62,40,62,18],both:1},{t:'line',p:[138,40,138,18],both:1}],
+  steps:['Stand tall and look up.','Reach one hand high as if climbing a ladder, then the other.','Stretch a little higher each time. 20 reaches.'],
+  sv:['Klättra på stegen',['Stå rakt och titta uppåt.','Sträck ena handen högt som om du klättrade på en stege, sedan den andra.','Sträck dig lite högre varje gång. 20 sträckningar.']]},
+ {id:'wrist-circles',name:'Wrist circles',area:'Arms',view:'side',frame:'upper',hi:['arms'],secs:30,seg:.5,
+  keys:[{a:88,b:0,w:30},{a:88,b:0,w:-30}],arrows:[{t:'arc',c:[140,87],r:13,a:[-80,230]}],
+  steps:['Hold both arms out in front of you.','Make loose fists and draw slow circles with your wrists.','10 circles each way.'],
+  sv:['Handledscirklar',['Håll båda armarna rakt fram.','Knyt händerna löst och rita långsamma cirklar med handlederna.','10 varv åt varje håll.']]},
+ {id:'star-steps',name:'Star steps',area:'Legs',frame:'full',hi:['legs','arms'],secs:30,seg:.55,
+  keys:[{},{la:160,ra:160,ll:16},{},{la:160,ra:160,rl:16}],arrows:[{t:'line',p:[68,194,50,194]},{t:'line',p:[132,194,150,194]}],
+  steps:['Stand tall with your arms down.','Step one foot out to the side and sweep both arms up.','Step back in and switch sides. Keep a steady rhythm for 30 seconds.'],
+  sv:['Stjärnsteg',['Stå rakt med armarna nere.','Kliv ut med ena foten åt sidan och svep upp båda armarna.','Kliv tillbaka och byt sida. Håll en jämn rytm i 30 sekunder.']]},
+ {id:'heel-toe',name:'Heel and toe rocks',area:'Legs',view:'side',frame:'full',hi:['legs'],secs:30,seg:.7,
+  keys:[{ft:25},{ft:-22}],arrows:[{t:'arc',c:[134,160],r:15,a:[-50,50],both:1}],
+  steps:['Sit with both feet flat on the floor.','Lift your toes high, keeping your heels down.','Then lift your heels and press through the toes. 20 rocks.'],
+  sv:['Häl och tå',['Sitt med båda fötterna i golvet.','Lyft tårna högt men behåll hälarna i golvet.','Lyft sedan hälarna och tryck ner tårna. 20 gungningar.']]},
+ {id:'seated-march',name:'Seated march',area:'Legs',view:'side',frame:'full',hi:['legs'],secs:30,seg:.6,
+  keys:[{},{th:28,kx:8},{}],arrows:[{t:'line',p:[131,112,131,88],both:1}],
+  steps:['Sit tall and hold the edge of your seat.','Lift one knee a few centimetres, then the other.','Keep marching for 30 seconds. Good for the hips and circulation.'],
+  sv:['Marschera sittande',['Sitt rakt och håll i kanten av sitsen.','Lyft ena knät några centimeter, sedan det andra.','Fortsätt marschera i 30 sekunder. Bra för höfterna och cirkulationen.']]},
+ {id:'belly-breath',name:'Belly breathing',area:'Breath',seated:1,frame:'upper',hi:['torso'],secs:40,seg:2.5,
+  keys:[{la:28,lb:-99},{la:28,lb:-99,sh:2.5},{la:28,lb:-99}],arrows:[{t:'line',p:[140,114,140,96],both:1}],
+  steps:['Put one hand on your belly.','Breathe in slowly through your nose so the hand rises.','Breathe out longer than you breathed in. Repeat 6 times.'],
+  sv:['Magandning',['Lägg ena handen på magen.','Andas in långsamt genom näsan så att handen lyfts.','Andas ut längre än du andades in. Upprepa 6 gånger.']]},
+ {id:'long-exhale',name:'Long exhale',area:'Breath',seated:1,frame:'upper',hi:['torso'],secs:48,seg:4,
+  keys:[{},{sh:3},{sh:3},{}],arrows:[{t:'line',p:[66,104,66,78],both:1},{t:'line',p:[134,104,134,78],both:1}],
+  steps:['Sit back and relax your shoulders.','Breathe in through your nose for 4 seconds.','Breathe out slowly through your mouth for 8 seconds. Repeat 4 times.'],
+  sv:['Lång utandning',['Luta dig bakåt och slappna av i axlarna.','Andas in genom näsan i 4 sekunder.','Andas ut långsamt genom munnen i 8 sekunder. Upprepa 4 gånger.']]}
 ];
 EX.forEach((e,i)=>e.no=String(i+1).padStart(2,'0'));
 const AREAS=['All','Neck','Shoulders','Back','Arms','Legs','Eyes','Breath'];
@@ -807,6 +891,25 @@ const EX3={
  'window':{keys:[{hY:35,ex:1},{hY:35,ex:1,ey:.4},{hY:35,ex:.6}],cam:{t:'body',d:3.6,az:24,el:8},arr:[{t:'line',c:'head',o1:[.12,0,.16],o2:[.55,.1,.42]}]},
  'breathe':{keys:[{laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12},{sh:.025,laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12},{sh:.025,laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12},{laX:25,leX:95,laZ:12,raX:25,reX:95,raZ:12}],
    cam:{t:'chest',d:2,az:16,el:10},arr:[{t:'line',c:'lSh',o1:[-.14,-.18,0],o2:[-.14,.04,0],both:1},{t:'line',c:'rSh',o1:[.14,-.18,0],o2:[.14,.04,0],both:1}]},
+ // ---------- more variety (v1.5) ----------
+ 'neck-diag':{keys:[{},{hY:40,hX:30,hZ:-12},{hY:40,hX:30,hZ:-12},{},{hY:-40,hX:30,hZ:12},{hY:-40,hX:30,hZ:12}],cam:{t:'head',d:1.8,az:0,el:12,o:[0,-.03,0]},arr:[{t:'arc',c:'neck',ax:'z',r:.5,a:[55,125],both:1}]},
+ 'neck-press':{keys:[{},{raX:113,raZ:-6,reX:76,reZ:-24},{raX:113,raZ:-6,reX:76,reZ:-24,hX:-4},{raX:113,raZ:-6,reX:76,reZ:-24,hX:-4},{raX:113,raZ:-6,reX:76,reZ:-24}],cam:{t:'head',d:2.1,az:40,el:8,o:[0,-.12,0]},arr:[{t:'line',c:'head',at:2,o1:[0,.07,.45],o2:[0,.07,.27]}]},
+ 'goalpost':{keys:[{laZ:90,leZ:90,raZ:90,reZ:90,laX:0,raX:0,leX:0,reX:0},{laZ:165,leZ:12,raZ:165,reZ:12,laX:0,raX:0,leX:0,reX:0},{laZ:90,leZ:90,raZ:90,reZ:90,laX:0,raX:0,leX:0,reX:0}],cam:{t:'chest',d:2.6,az:8,el:10,o:[0,.15,0]},
+   arr:[{t:'line',c:'lEl',o1:[-.12,0,0],o2:[-.12,.3,0],both:1},{t:'line',c:'rEl',o1:[.12,0,0],o2:[.12,.3,0],both:1}]},
+ 'hands-behind':{keys:[{laX:0,raX:0,leX:10,reX:10},{laX:-40,laZ:-10,raX:-40,raZ:-10,leX:0,reX:0,sX:-6},{laX:-40,laZ:-10,raX:-40,raZ:-10,leX:0,reX:0,sX:-6},{laX:0,raX:0,leX:10,reX:10}],cam:{t:'chest',d:2.4,az:-62,el:10},
+   arr:[{t:'arc',c:'lSh',o:[-.12,0,0],ax:'x',r:.42,a:[-96,-132]}]},
+ 'seated-side':{keys:[{},{raZ:155,reZ:25,reX:0,sZ:16},{raZ:155,reZ:25,reX:0,sZ:16},{},{laZ:155,leZ:25,leX:0,sZ:-16},{laZ:155,leZ:25,leX:0,sZ:-16}],cam:{t:'chest',d:2.8,az:0,el:8,o:[0,.1,0]},arr:[{t:'arc',c:'pelvis',ax:'z',r:1.0,a:[70,110],both:1}]},
+ 'hip-circles':{keys:[{laX:-13,laZ:55,leX:121,leZ:-63,raX:-13,raZ:55,reX:121,reZ:-63,sZ:8},{laX:-13,laZ:55,leX:121,leZ:-63,raX:-13,raZ:55,reX:121,reZ:-63,sX:8},
+   {laX:-13,laZ:55,leX:121,leZ:-63,raX:-13,raZ:55,reX:121,reZ:-63,sZ:-8},{laX:-13,laZ:55,leX:121,leZ:-63,raX:-13,raZ:55,reX:121,reZ:-63,sX:-8}],cam:{t:'body',d:3.4,az:22,el:16},arr:[{t:'arc',c:'pelvis',ax:'y',r:.32,a:[-170,170]}]},
+ 'standing-twist':{keys:[{sY:-40,hY:-25,laZ:25,raZ:25,laX:20,raX:-10,...UP0},{sY:40,hY:25,laZ:25,raZ:25,raX:20,laX:-10,...UP0}],cam:{t:'body',d:3.6,az:0,el:28},arr:[{t:'arc',c:'chest',ax:'y',r:.42,a:[20,160],both:1}]},
+ 'upper-back':{keys:[{},{laX:88,raX:88,leX:0,reX:0,laZ:-8,raZ:-8,sX:18,hX:22},{laX:88,raX:88,leX:0,reX:0,laZ:-8,raZ:-8,sX:18,hX:22},{}],cam:{t:'chest',d:2.5,az:-68,el:12},arr:[{t:'arc',c:'chest',o:[0,0,-.05],ax:'x',r:.32,a:[120,150]}]},
+ 'ladder':{keys:[{laZ:172,raZ:130,reZ:35,...UP0,rise:.02},{raZ:172,laZ:130,leZ:35,...UP0,rise:.02}],cam:{t:'body',d:4.1,az:15,el:8},arr:[{t:'line',c:'lHand',o1:[-.1,-.2,0],o2:[-.1,.05,0],both:1},{t:'line',c:'rHand',o1:[.1,-.2,0],o2:[.1,.05,0],both:1}]},
+ 'wrist-circles':{keys:[{laX:88,leX:0,laZ:4,lw:35,raX:88,reX:0,raZ:4,rw:35},{laX:88,leX:0,laZ:4,lw:-35,raX:88,reX:0,raZ:4,rw:-35}],cam:{t:'lHand',d:1.7,az:-60,el:14,o:[0,.05,-.2]},arr:[{t:'arc',c:'lHand',ax:'x',r:.13,a:[-60,250]}]},
+ 'star-steps':{keys:[{},{laZ:160,raZ:160,...UP0,ltZ:16},{},{laZ:160,raZ:160,...UP0,rtZ:16}],cam:{t:'body',d:3.9,az:14,el:8},arr:[{t:'line',c:'lHeel',o1:[-.12,.03,0],o2:[-.32,.03,0]},{t:'line',c:'rHeel',o1:[.12,.03,0],o2:[.32,.03,0]}]},
+ 'heel-toe':{keys:[{lft:25,rft:25},{lft:-20,rft:-20}],cam:{t:'knees',d:2.7,az:-58,el:12,o:[0,-.22,.12]},arr:[{t:'arc',c:'lHeel',o:[-.1,0,.1],ax:'x',r:.15,a:[-25,40],both:1}]},
+ 'seated-march':{keys:[{},{ltX:115,lkX:100},{},{rtX:115,rkX:100}],cam:{t:'body',d:3,az:-40,el:10},arr:[{t:'line',c:'lKnee',o1:[-.16,-.05,.05],o2:[-.16,.2,.05],both:1}]},
+ 'belly-breath':{keys:[{laX:-16,laZ:5,leX:113,leZ:-31},{laX:-16,laZ:5,leX:113,leZ:-31,sh:.02,sX:-3},{laX:-16,laZ:5,leX:113,leZ:-31}],cam:{t:'chest',d:2,az:24,el:10},arr:[{t:'line',c:'chest',o1:[.05,-.22,.36],o2:[.05,-.22,.5],both:1}]},
+ 'long-exhale':{keys:[{},{sh:.025},{sh:.025},{}],cam:{t:'chest',d:2,az:16,el:10},arr:[{t:'line',c:'lSh',o1:[-.14,-.18,0],o2:[-.14,.04,0],both:1},{t:'line',c:'rSh',o1:[.14,-.18,0],o2:[.14,.04,0],both:1}]}
 };
 // Welcome screen: Flex waves while the camera swoops in
 const WAVE3={id:'wave',hi:['torso'],seg:.55,keys:[{raZ:150,reZ:-28,reX:0,laZ:10,hY:-6},{raZ:150,reZ:24,reX:0,laZ:10,hY:-6}],cam:{t:'body',d:4.1,az:16,el:9,o:[-.22,.06,0]},arr:[]};
@@ -977,7 +1080,7 @@ function r3(){
     const aMat=arrows(scene,R,keys,def,Math.max(.006,cd.d*.0072),seated,hipY);
     R.pose(keys[0]);if(seated){R.pelvis.position.y=hipY}else R.ground();
     const cam=new THREE.PerspectiveCamera(30,W()/Hh(),.05,60);
-    let uAz=0,uEl=0,drag=null,raf=0;const t0=performance.now();
+    let uAz=0,uEl=0,drag=null,raf=0,dead=false;const t0=performance.now();
     const cv=renderer.domElement;
     cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
     cv.addEventListener('pointermove',e=>{if(!drag)return;uAz-=(e.clientX-drag.x)*.45;uEl+=(e.clientY-drag.y)*.3;drag={x:e.clientX,y:e.clientY}});
@@ -985,6 +1088,7 @@ function r3(){
     cv.addEventListener('dblclick',()=>{uAz=0;uEl=0});
     const ro=new ResizeObserver(()=>{renderer.setSize(W(),Hh());cam.aspect=W()/Hh();cam.updateProjectionMatrix()});ro.observe(host);
     function frame(now){
+      if(dead)return;if(idle()){raf=0;setTimeout(()=>{if(!dead)raf=requestAnimationFrame(frame)},500);return}
       raf=requestAnimationFrame(frame);if(host.offsetParent===null)return;const t=(now-t0)/1000;
       if(keys.length>1){const n=keys.length,tt=t/seg,i=Math.floor(tt)%n,k=ease(tt%1),A=keys[i],B=keys[(i+1)%n],p={};
         for(const q in A)p[q]=A[q]+(B[q]-A[q])*k;R.pose(p);if(seated)R.pelvis.position.y=hipY;else R.ground()}
@@ -997,7 +1101,7 @@ function r3(){
       renderer.render(scene,cam);
     }
     raf=requestAnimationFrame(frame);
-    return {dispose(){cancelAnimationFrame(raf);ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});renderer.dispose();try{renderer.forceContextLoss()}catch(_){}cv.remove()}};
+    return {dispose(){dead=true;cancelAnimationFrame(raf);ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});renderer.dispose();try{renderer.forceContextLoss()}catch(_){}cv.remove()}};
   }
   R3={Stage};return R3;
 }
@@ -1006,7 +1110,9 @@ function r3(){
 const actors=new Set();
 function animate(svg,ex){const {draw,keys}=makeFig(svg,ex);const a={svg,draw,keys,seg:ex.seg||1,t0:performance.now()};actors.add(a);draw(keys[0]);return a}
 const ease=t=>.5-.5*Math.cos(Math.PI*t);
+const idle=()=>document.hidden||!!window.DF_HIDDEN;   // hidden tab, or desktop window hidden in the tray
 function loop(now){
+  if(idle()){setTimeout(()=>requestAnimationFrame(loop),500);return}
   for(const a of actors){
     if(!a.svg.isConnected){actors.delete(a);continue}
     if(a.keys.length<2)continue;
@@ -1049,7 +1155,7 @@ function peekMode(){
 }
 
 /* ---------- state ---------- */
-const VERSION='1.4.0';
+const VERSION='1.5.0';
 const S=Object.assign({lang:'auto',interval:45,perDay:0,workHours:true,whStart:8,whEnd:17,sound:true,paused:false,nextAt:0},store.get('settings',{}));
 const save=()=>store.set('settings',S);
 let peeking=false,inCallWait=false,forcePeek=false;   // desktop: Flex is peeking / waiting for a call to end
@@ -1204,10 +1310,25 @@ function peekAction(a){peeking=false;inCallWait=false;
 window.addEventListener('focus',()=>{if(peeking&&window.DF_PEEK_CLOSE){window.DF_PEEK_CLOSE();peeking=false;S.nextAt=Date.now()+5*60000;save();showPrompt(true)}});
 
 /* ---------- tabs & library ---------- */
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  $('#dash').classList.toggle('lib-mode',b.dataset.tab==='lib');$('#lib').classList.toggle('hide',b.dataset.tab!=='lib');
-  if(b.dataset.tab==='lib'&&!$('#libGrid').children.length)renderLib('All')});
+document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.onclick=()=>{const tab=b.dataset.tab;
+  document.querySelectorAll('.tabs button[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  $('#dash').classList.toggle('lib-mode',tab!=='home');$('#lib').classList.toggle('hide',tab!=='lib');$('#about').classList.toggle('hide',tab!=='about');
+  if(tab==='lib'&&!$('#libGrid').children.length)renderLib('All');if(tab==='about')renderAbout()});
+/* ---------- about + contact ---------- */
+const CONTACT='marcus.mpai@gmail.com';
+function openLink(url){if(window.DF_OPEN)window.DF_OPEN(url);else window.open(url,'_blank','noopener')}
+function renderAbout(){const mail=`mailto:${CONTACT}?subject=${encodeURIComponent(t('abSubject')+' (v'+VERSION+')')}`;
+  $('#about').innerHTML=`<div class="about"><div>
+    <div class="k">DeskFlex · ${t('abVersion',{v:VERSION})}</div><h2>${t('abTitle')}</h2><p>${t('abText')}</p>
+    <ul class="ab-list">${t('abPoints').map(x=>`<li>${x.replace('{n}',EX.length)}</li>`).join('')}</ul></div>
+   <div class="ab-side"><div class="lbl"><span>${t('abContact')}</span><span>MPAI</span></div>
+    <p style="margin:0 0 8px">${t('abContactText')}</p>
+    <a class="ab-mail" id="abMail" href="${mail}">${CONTACT}</a>
+    <div class="field" style="margin:4px 0 14px"><small>${t('language')}</small><div class="seg" id="abLang"><button data-lang="en">English</button><button data-lang="sv">Svenska</button></div></div>
+    <div class="btns" style="margin-top:4px"><button class="btn sm" id="abWel">${t('abWelcome')}</button>${window.DF_DESKTOP?'':`<a class="btn sm" style="text-decoration:none;color:var(--ink)" href="https://github.com/Nomarcus/DeskFlex/releases/latest/download/DeskFlex-Setup.exe">${t('abDownload')}</a>`}</div>
+    <div class="ab-meta">${t('abMadeBy')}<br>© 2026 MPAI</div></div></div>`;
+  $('#abMail').onclick=ev=>{if(window.DF_OPEN){ev.preventDefault();openLink(mail)}};
+  $('#abWel').onclick=()=>showWelcome();markLang($('#abLang'))}
 function renderLib(area){
   const fl=$('#filters');fl.innerHTML='';
   AREAS.forEach(a=>{const b=document.createElement('button');b.className=a===area?'on':'';b.textContent=t('area')[a];b.onclick=()=>renderLib(a);fl.appendChild(b)});
@@ -1225,6 +1346,8 @@ function fsBtn(){try{return document.fullscreenEnabled?`<button class="fsb" oncl
 window.__fs=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 document.addEventListener('fullscreenchange',()=>document.querySelectorAll('.fsb').forEach(b=>b.textContent=document.fullscreenElement?t('fsExit'):t('fs')));
 function openOv(){if(peeking&&window.DF_PEEK_CLOSE){window.DF_PEEK_CLOSE();peeking=false}inCallWait=false;
+  // The page behind can't keep focus: Enter would otherwise click "Start break" again instead of "Next".
+  try{document.activeElement&&document.activeElement.blur()}catch(e){}$('.desk').inert=true;
   ov.classList.remove('hide');breakOpen=true;document.body.style.overflow='hidden'}
 let stage3=null;
 function drop3(){if(stage3){stage3.dispose();stage3=null}}
@@ -1236,10 +1359,14 @@ function mountFig(e){
   if(!stage3){svg.style.display='block';$('#dragTag').style.display='none';svg.innerHTML='';animate(svg,e)}
 }
 if(!THREE_READY)onThree.push(()=>{const e=routine[idx];if(breakOpen&&$('#efig3')&&!stage3&&S.view3d!==false)mountFig(e)});
-function closeOv(){drop3();ov.classList.add('hide');breakOpen=false;clearInterval(timer);sheet.innerHTML='';document.body.style.overflow='';try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+function closeOv(){drop3();ov.classList.add('hide');breakOpen=false;$('.desk').inert=false;clearInterval(timer);sheet.innerHTML='';document.body.style.overflow='';try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
   try{window.DF_DONE&&window.DF_DONE()}catch(e){}}
+// Variety: three different body areas (sometimes a breathing exercise), and exercises you haven't done lately first.
+const fresh=xs=>{const r=store.get('recent',[]),f=xs.filter(e=>!r.includes(e.id)),p=f.length?f:xs;return p[Math.floor(Math.random()*p.length)]};
 function pickRoutine(){const areas=['Neck','Shoulders','Back','Arms','Legs','Eyes'].sort(()=>Math.random()-.5).slice(0,3);
-  return areas.map(a=>{const xs=EX.filter(e=>e.area===a);return xs[Math.floor(Math.random()*xs.length)]})}
+  if(Math.random()<.2)areas[2]='Breath';
+  return areas.map(a=>fresh(EX.filter(e=>e.area===a)))}
+function remember(list){const ids=list.map(e=>e.id);store.set('recent',[...ids,...store.get('recent',[]).filter(id=>!ids.includes(id))].slice(0,24))}
 function stripHTML(){return `<div class="strip">${t('strip').map((x,i)=>`<div class="panel"><svg id="q${i}"></svg><div class="cap"><span class="num">${i+1}</span>${x}</div></div>`).join('')}</div>`}
 function showPrompt(here){if(!here)try{window.DF_SHOW&&window.DF_SHOW()}catch(e){}openOv();const preview=pickRoutine(),total=preview.reduce((a,e)=>a+e.secs,0);
   sheet.innerHTML=`<div class="band"><span>${t('attention')}</span><span>${pad(new Date().getHours())}:${pad(new Date().getMinutes())}${fsBtn()}</span></div>
@@ -1254,7 +1381,7 @@ function showPrompt(here){if(!here)try{window.DF_SHOW&&window.DF_SHOW()}catch(e)
   $('#pSnz').onclick=()=>{closeOv();schedule(5);toast(t('snoozed',{m:5}))};
   $('#pSkip').onclick=()=>{closeOv();schedule()};
 }
-function startRoutine(list){routine=list||pickRoutine();idx=0;doneSecs=0;openOv();showEx()}
+function startRoutine(list){routine=list||pickRoutine();remember(routine);idx=0;doneSecs=0;openOv();showEx()}
 function showEx(){
   drop3();clearInterval(timer);const e=routine[idx];remain=e.secs;
   const last=idx>=routine.length-1;
@@ -1293,7 +1420,7 @@ function finish(stopped,quiet){
    <p style="margin-top:0;margin-bottom:0;font-size:16px">${logged?t('stamped'):t('tooShort')} ${t('nextDot',{w:nextWhen()})}</p>
    <div class="btns" style="justify-content:center;margin-top:20px"><button class="btn go" id="fOk" data-enter data-esc>${t('backWork')}</button><button class="btn" id="fMore">${t('oneMore')}</button></div></div>`;
   $('#fOk').onclick=closeOv;
-  $('#fMore').onclick=()=>startRoutine([EX[Math.floor(Math.random()*EX.length)]]);
+  $('#fMore').onclick=()=>startRoutine([fresh(EX)]);
 }
 ov.addEventListener('click',e=>{if(e.target===ov&&sheet.querySelector('#fOk'))closeOv()});
 /* ---------- first run: one screen that explains everything ---------- */

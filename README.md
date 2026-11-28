@@ -40,3 +40,7 @@ Prova till exempel:
 | `npm run set-version -- 1.3.0` | Ny version överallt |
 
 Hur man släpper en ny version och signerar exe-filen står i [`PUBLICERA.md`](PUBLICERA.md). Arkitekturen, övningsformatet och designreglerna finns i [`CLAUDE.md`](CLAUDE.md).
+
+## Kontakt
+
+Frågor, idéer eller buggar: **marcus.mpai@gmail.com** (MPAI – Marcus Petersson AI). Adressen finns också under fliken *Om* i appen.

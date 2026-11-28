@@ -9,6 +9,7 @@ Pausapp för kontorsarbetare. Var 20–90:e minut säger maskoten **Flex** till 
   - Systemfältet (`desktop.js`) hämtar texterna via `window.DF.t`. Installationsprogrammet har `LangString` för båda språken.
   - Språket är `S.lang` (`auto`/`en`/`sv`). `auto` följer datorns språk. EN/SV-knappen sitter i sidhuvudet och på välkomstskärmen, och ett byte laddar om sidan.
 - Marcus är systemutvecklare. Var konkret och visa hellre än att förklara.
+- Kontakt i appen (fliken Om/About, `CONTACT`), i README och i Windows "Appar": **marcus.mpai@gmail.com**.
 
 ## Struktur
 
@@ -55,6 +56,8 @@ Första bygget hämtar Neutralino-binärer (~20 MB) till `desktop/bin/`. Bygget 
 - **Övningsvyn är helskärm.** Figuren fyller ca 2/3 av ytan och texten står bredvid (under på mobil).
 - **Orange = den kroppsdel som jobbar**, streckad kontur = startläget och orange pilar = rörelsen.
 - **Man ska fatta direkt.** Första starten visar en välkomstskärm (`showWelcome()`, sparas som `df_welcomed`) med Flex i 3D (`WAVE3`, kontorsstolen bredvid, kameran sveper in; 2D är bara reserv). Flex pratbubbla på startsidan säger alltid vad som händer härnäst. Skriv korta, konkreta texter på engelska.
+- **Flikar:** Timer, Exercises/Övningar och About/Om (version, integritet, kontakt, språk, "visa välkomstskärmen igen").
+- När en helskärmsvy är öppen är sidan bakom `inert` och fokus tas bort. Annars klickar Enter på "Start break" igen.
 - **Tangentbord i helskärmsvyerna:** knappen med `data-enter` = Enter, `data-esc` = Esc och `data-space` = mellanslag. Ge nya vyer samma attribut.
 
 ## Flex (maskoten)
@@ -94,7 +97,7 @@ Varje övning finns på **två** ställen. Lägg till på båda:
    - `arr`: `{t:'arc', c: ankare, o, ax:'x'|'y'|'z', r, a:[från,till], both, at: nyckelindex}`. För `ax`: x → 0 = fram, 90 = upp; y → 0 = höger, 90 = fram; z → 0 = höger, 90 = upp. `{t:'line', c, o1, o2, both, at}`
    - **Svåra armställningar** (t.ex. händerna mot varandra): räkna fram vinklarna numeriskt. Överarmen = `Rx(−aX)·Rz(∓aZ)`, underarmen = `Rx(−eX)·Rz(∓eZ)` i överarmens ram. Längder: överarm 0.28, underarm 0.25, axel (±0.178, 0.418, 0) i bålens ram.
 
-`pickRoutine()` slumpar 3 övningar från olika områden (Breath ingår inte).
+`pickRoutine()` slumpar 3 olika områden (ibland byts det sista mot Breath) och tar i första hand övningar som inte finns bland de 24 senaste (`df_recent`, `fresh()`, `remember()`). Fler övningar per område ger alltså mer variation. Sikta på minst 7 per område.
 
 ## Timern – regler som är lätta att bryta
 
@@ -116,6 +119,8 @@ Varje övning finns på **två** ställen. Lägg till på båda:
 - **En instans:** startar man appen igen visas den som redan körs, och den nya avslutas (hjärtslag i Neutralino storage).
 - Backupen av inställningarna (`DF_PERSIST`) skrivs direkt med en tidsstämpel (`df_t`). Vid start vinner den nyaste kopian av localStorage och backupen, och backupen skrivs inte förrän `restore()` har kört.
 - Hörnrutan får språket via adressen (`#peek-sv`).
+- `DF_HIDDEN` sätts när fönstret göms i systemfältet. Då pausar 2D- och 3D-animationerna (`idle()`), så att appen inte drar ström i bakgrunden.
+- `DF_OPEN(url)` öppnar mailto- och webblänkar i systemets standardprogram (`os.open`).
 - Data (storage, WebView-data) ligger i användarens app-datamapp (`dataLocation`/`storageLocation: "system"`), aldrig bredvid exe-filen. Loggning är avstängd.
 - "Start with Windows" väljs på välkomstskärmen och i inställningarna. Det skrivs till `HKCU\…\Run` med `--hidden` och kräver inga adminrättigheter. Avinstallationen tar bort det.
 - `nativeAllowList` är så snäv som möjligt. Lägg bara till de API:er som faktiskt används.

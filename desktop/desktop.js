@@ -17,6 +17,7 @@
   const isWin = (window.NL_OS || '') === 'Windows';
   const ARGS = window.NL_ARGS || [];
   const hiddenStart = ARGS.includes('--hidden');
+  window.DF_HIDDEN = hiddenStart;
   const ready = new Promise((res) => Neutralino.events.on('ready', res));
   const quiet = (p) => (p && p.catch ? p.catch(() => {}) : p);
   const exePath = () => {
@@ -47,7 +48,7 @@
   /* ---------- settings backup ---------- */
   // Written right away on every change, with a time stamp. On start the newest copy wins,
   // so nothing is lost if the WebView didn't get to flush localStorage (crash, killed process).
-  const KEYS = ['settings', 'stats', 'welcomed', 't'];
+  const KEYS = ['settings', 'stats', 'welcomed', 'recent', 't'];
   const localT0 = +(localStorage.getItem('df_t') || 0);   // read before the app script runs and saves anything
   let restored = false, pending = false;                  // don't overwrite the backup until restore() has run
   window.DF_PERSIST = () => {
@@ -94,8 +95,12 @@
   }
 
   /* ---------- window ---------- */
+  // DF_HIDDEN tells the app to stop animating while the window sits in the tray.
   let autoShown = false;
+  const hideWin = () => { window.DF_HIDDEN = true; return quiet(Neutralino.window.hide()); };
+  window.DF_OPEN = (url) => quiet(Neutralino.os.open(url));   // mailto: and web links in the default app
   async function openWindow() {
+    window.DF_HIDDEN = false;
     await quiet(Neutralino.window.show());
     await quiet(Neutralino.window.unminimize && Neutralino.window.unminimize());
     await quiet(Neutralino.window.focus());
@@ -105,6 +110,7 @@
   window.DF_SHOW = async () => {
     try {
       autoShown = !(await Neutralino.window.isVisible());
+      window.DF_HIDDEN = false;
       await Neutralino.window.show();
       await Neutralino.window.maximize();
       await Neutralino.window.setAlwaysOnTop(true);
@@ -116,7 +122,7 @@
   window.DF_DONE = () => {
     if (!autoShown) return;
     autoShown = false;
-    setTimeout(async () => { await quiet(Neutralino.window.unmaximize()); await quiet(Neutralino.window.hide()); }, 600);
+    setTimeout(async () => { await quiet(Neutralino.window.unmaximize()); await hideWin(); }, 600);
   };
 
   /* ---------- start with Windows (HKCU, no admin) ---------- */
@@ -199,7 +205,7 @@
     if (await restore()) { location.reload(); return; }
     restored = true;
     if (pending) window.DF_PERSIST();
-    if (hiddenStart) quiet(Neutralino.window.hide());
+    if (hiddenStart) hideWin();
     tray();
     setInterval(tray, 15000);
     const tb = document.querySelector('#toggleBtn');
@@ -214,7 +220,7 @@
     if (id === 'quit') { window.DF_PEEK_CLOSE(); window.DF_PERSIST(); setTimeout(() => Neutralino.app.exit(), 450); }
   });
   Neutralino.events.on('windowClose', async () => {
-    await quiet(Neutralino.window.hide());
+    await hideWin();
     if (!hintShown) {
       hintShown = true;
       window.DF_NOTIFY(T('stillTitle', 'DeskFlex is still running'), T('stillBody', 'Flex is in the system tray and will tell you when it is time to move.'));
